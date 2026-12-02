@@ -1,4 +1,3 @@
-import { THUMB_DATA } from "./thumbs-data";
 /* ============================================================
    HM Distributors — Quality Control templates + seed
    --------------------------------------------------------------
@@ -156,8 +155,7 @@ export const TEMPLATES: Template[] = [
 export const TEMPLATE_GROUPS = ["SPV & Paris", "The Wolf", "Mr. Produce"] as const;
 
 const PHOTOS: Record<string, string> = { "romas": "roma-tomatoes", "berenjena": "eggplant", "chile": "green-bells", "bell-red": "red-bells", "bell-yellow": "yellow-bells", "bell-orange": "orange-bells", "ejote": "green-beans", "italiana": "italian-squash", "amarilla": "yellow-squash", "gris": "grey-squash", "jalapeno": "jalapeno", "anaheim": "anaheim", "poblano": "poblano", "serrano": "serrano", "caribe": "caribe", "tomatillo": "tomatillo" };
-// Built-in copies (thumbs-data.ts) so older iPad Safari shows them; files in public/produce/thumbs are the originals.
-TEMPLATES.forEach((t) => { t.photo = THUMB_DATA[PHOTOS[t.id]] ?? `/produce/thumbs/${PHOTOS[t.id]}.jpg`; });
+TEMPLATES.forEach((t) => { t.photo = `/produce/thumbs/${PHOTOS[t.id]}.jpg`; });
 
 export const BRAND_LOGOS: Record<string, string> = {
   "SPV & Paris": "/brands/spv-paris.jpg",

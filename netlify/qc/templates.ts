@@ -187,6 +187,10 @@ export type Decision = "" | "pass" | "regrade" | "hold" | "reject";
 
 /** Who a report is for. Older sends without one went to the customer. */
 export type Audience = "grower" | "customer";
+/** Customer reports are switched off for now (Alberto, 12/1): reports go to the grower only.
+ *  Set to true to bring back the Customer section, button and Solvenza option. */
+export const CUSTOMER_REPORTS = false;
+
 export const AUDIENCE_LABEL: Record<Audience, string> = { grower: "Grower / shipper", customer: "Customer" };
 
 export type Inspection = {

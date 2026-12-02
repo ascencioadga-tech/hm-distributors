@@ -13,7 +13,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import {
-  TEMPLATES, templateById, summarize, defectEn, suggestedScore, CONDITIONS, countOutOfSpec,
+  TEMPLATES, templateById, CUSTOMER_REPORTS, summarize, defectEn, suggestedScore, CONDITIONS, countOutOfSpec,
   type Inspection,
 } from "./templates";
 
@@ -210,7 +210,7 @@ const TOOLS: Anthropic.Tool[] = [
       type: "object",
       properties: {
         id: { type: "string" },
-        audience: { type: "string", enum: ["grower", "customer"], description: "Who it's for. Pick from what the person said; if unclear, the one not sent yet." },
+        audience: { type: "string", enum: CUSTOMER_REPORTS ? ["grower", "customer"] : ["grower"], description: "Who it's for. Pick from what the person said; if unclear, the one not sent yet." },
         to: { type: "string", description: "Only if the person asked for a different recipient." },
         cc: { type: "string" },
         note: { type: "string", description: "Optional short line about why it's being sent." },
@@ -229,9 +229,11 @@ const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
-const SYSTEM = `You are Solvenza, working inside HM Distributors' Quality Control app (Nogales, Arizona). HM inspects produce at the dock — bell peppers, squash, Romas, beans, chiles, tomatillos, eggplant and more — box by box, counting pieces and defects, and emails customers a report.
+const SYSTEM = `You are Solvenza, working inside HM Distributors' Quality Control app (Nogales, Arizona). HM inspects produce at the dock — bell peppers, squash, Romas, beans, chiles, tomatillos, eggplant and more — box by box, counting pieces and defects, and emails a report about each lot.
 
-Each inspection can have two reports: one for the grower/shipper whose product HM received (it includes results by packer) and one for HM's customer (no packer detail). "Send the report" without a recipient means whichever hasn't gone out yet; say which one you prepared.
+${CUSTOMER_REPORTS
+  ? `Each inspection can have two reports: one for the grower/shipper whose product HM received (it includes results by packer) and one for HM's customer (no packer detail). "Send the report" without a recipient means whichever hasn't gone out yet; say which one you prepared.`
+  : `Reports go to the grower/shipper whose product HM received (with results by packer). Reports to customers aren't switched on yet: if someone asks for one, say so briefly and offer the grower report.`}
 
 Nogales is a border town: people write in Spanish, English or a mix. Understand all of it and reply in the language they wrote in. Reports are always in English.
 
@@ -241,7 +243,7 @@ How to work:
 - Look things up with the tools; never guess numbers, lots or names. If a search finds nothing, loosen it once (drop a filter, try part of the number) before saying so.
 - When the answer is about particular inspections, call show_inspections with them so they appear as cards.
 - To email a report, call prepare_send_report with the right audience (grower or customer). To give a spreadsheet, call prepare_export. These only prepare a draft. Never say a report was sent or a file was made; say it is ready for them to approve.
-- Only finished inspections (status done) can be emailed. If it's still a draft or has no customer email, say what's missing.
+- Only finished inspections (status done) can be emailed. If it's still a draft or has no email for that recipient, say what's missing.
 - "Clean %" is the share of pieces with no defects. Scores run 1–5 (5 Excellent … 1 Very poor).
 - Dates: resolve "today", "yesterday", "last week" from the date given with the question. Write dates like "Nov 27".
 
@@ -353,7 +355,7 @@ function runTool(name: string, input: Record<string, unknown>, ctx: Ctx): { cont
       const ins = byId(input.id);
       if (!ins) return { content: `No inspection with id ${String(input.id)}.`, isError: true };
       if (ins.status !== "done") return { content: "This inspection is still a draft; it has to be finished before the report can go out.", isError: true };
-      const audience = input.audience === "grower" ? "grower" : input.audience === "customer" ? "customer"
+      const audience = !CUSTOMER_REPORTS ? "grower" : input.audience === "grower" ? "grower" : input.audience === "customer" ? "customer"
         : ins.growerEmail && !(ins.sent ?? []).some((x) => x.audience === "grower") ? "grower" : "customer";
       const to = String(input.to || (audience === "grower" ? ins.growerEmail : ins.customerEmail) || "").trim();
       if (!to) return { content: `This inspection has no ${audience} email. Ask who it should go to.`, isError: true };

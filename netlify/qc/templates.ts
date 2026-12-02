@@ -1,0 +1,343 @@
+/* ============================================================
+   HM Distributors — Quality Control templates + seed
+   --------------------------------------------------------------
+   One template per paper "Bitácora de Control de Calidad":
+   size codes, the count spec printed on the form, and the defect
+   columns in the same order and wording the inspectors use.
+   Grade = share of pieces in the box with no defect:
+     (count − total defects) / count
+   — the formula behind the typed Oct 19 Italian squash sheet.
+   ============================================================ */
+
+export type Rating = "E" | "B" | "R" | "M";
+export type Quiche = "L" | "N" | "C";
+
+export type SizeSpec = {
+  code: string;
+  /** Pieces per box allowed by the spec printed on the form. */
+  count?: [number, number];
+  /** Diameter / length spec, as printed (inches). */
+  diameter?: string;
+  length?: string;
+  perPallet?: number;
+  /** Eggplant: the size IS the count (24's = 24 pieces). */
+  fixedCount?: number;
+};
+
+export type Template = {
+  id: string;
+  name: string;
+  sheetTitle: string;
+  /** Quote-sheet brand group: SPV & Paris, The Wolf, Mr. Produce. */
+  brand: string;
+  labels: string[];
+  sizes: SizeSpec[];
+  defects: string[];
+  /** Eggplant sheet records Quiche (L/N/C) instead of a count. */
+  quiche?: boolean;
+  /**
+   * Defect list drafted from standard produce defects, written in the same
+   * Spanish terms as HM's sheets. No HM paper sheet seen yet — confirm with HM.
+   */
+  draft?: boolean;
+  /** Tile photo for the product picker (public/produce/thumbs). */
+  photo?: string;
+};
+
+/* Sizes and spec printed on The Wolf's paper sheets (Italiana, Gray). */
+const SQUASH_SIZES: SizeSpec[] = [
+  { code: "XFCY", count: [60, 75], diameter: "1-1/4 a 1-1/2", length: "4-1/4 a 5-1/4", perPallet: 88 },
+  { code: "FCY", count: [45, 55], diameter: "1-1/2 a 1-3/4", length: "5-1/2 a 6", perPallet: 88 },
+  { code: "MED", count: [30, 40], diameter: "1-1/2 a 2", length: "6 a 6-1/4", perPallet: 88 },
+  { code: "LG", count: [30, 45], diameter: "2 a 2-1/4", length: "6-1/4 a 8-1/2", perPallet: 49 },
+];
+
+const SQUASH_DEFECTS = [
+  "Cicatriz", "Deforme / chueco", "Picado / sumido", "Daño mecánico golpes", "Sucia", "Mosaico",
+  "Amarilla", "Blanda y floja", "Magullado", "Quebradas", "Daño por gusano", "Otros defectos",
+  "Tallo podrido", "Tallo con peluza", "Podrida",
+];
+
+/* The chile bola sheet (green bells), as printed. */
+const BELL_DEFECTS = [
+  "Cicatriz", "Deformes y picudos", "Tallo mojado", "Magullado", "Áreas picadas", "Quemada sol",
+  "Choro / arrugas", "Daño por insecto", "Daño gusano", "Daño mecánico", "Boleado / negro", "Coloreando",
+  "Silvering", "Sucio x agua / fumagina", "Pudrición", "Tierno o pared delgada", "Quebrado", "Rajadura", "Bicolor",
+];
+
+/* Colored bells: the same sheet, with the color check turned around —
+   a red/yellow/orange pepper fails for showing green, not for coloring. */
+const COLOR_BELL_DEFECTS = BELL_DEFECTS.map((d) => (d === "Coloreando" ? "Color incompleto / verde" : d));
+
+const ROMA_DEFECTS = [
+  "Cicatriz", "Rajadura", "Cara de gato", "Hombro verde / amarillo", "Quemada sol", "Magullado",
+  "Daño mecánico", "Blanda / sobremadura", "Color disparejo", "Deforme", "Daño por insecto",
+  "Picado por tallo", "Pudrición", "Sucio", "Otros defectos",
+];
+
+const BEAN_DEFECTS = [
+  "Cicatriz / manchas", "Roya", "Quebrado", "Torcido / deforme", "Daño por insecto", "Flácido / marchito",
+  "Sobremaduro / fibroso", "Con tallo", "Quemado por frío", "Moho / pudrición", "Sucio / materia extraña",
+  "Otros defectos",
+];
+
+/* Mr. Produce chiles share one list; the sheet title and sizes differ. */
+const CHILE_DEFECTS = [
+  "Cicatriz", "Quemada sol", "Daño mecánico", "Magullado", "Deforme / torcido", "Choro / arrugas",
+  "Rajadura", "Coloreando (rojo)", "Daño por insecto", "Daño gusano", "Tallo dañado / sin tallo",
+  "Blando", "Pudrición", "Sucio", "Otros defectos",
+];
+
+const TOMATILLO_DEFECTS = [
+  "Cáscara rota / abierta", "Cáscara manchada / seca", "Pegajoso", "Cicatriz", "Rajadura",
+  "Amarillo / sobremaduro", "Magullado", "Blando", "Daño por insecto", "Moho / pudrición",
+  "Tamaño chico", "Sucio", "Otros defectos",
+];
+
+const SPV = ["SPV", "Paris"];
+const WOLF = ["The Wolf"];
+const MR = ["Mr. Produce"];
+const sizes = (codes: string[]): SizeSpec[] => codes.map((code) => ({ code }));
+const QUOTE_SQUASH = sizes(["X-Fancy", "Fancy", "Med", "W/B"]);
+const BELL_COLOR_SIZES = sizes(["XLGE", "LGE", "MED", "SML"]);
+
+/* Every product on the Daily Quote Sheet, in the quote sheet's order.
+   The four with an HM paper sheet keep that sheet's sizes and columns;
+   the rest use the quote sheet's sizes. */
+export const TEMPLATES: Template[] = [
+  // ── SPV & Paris ──
+  { id: "romas", name: "GH Romas", sheetTitle: "Tomate roma", brand: "SPV & Paris", labels: SPV,
+    sizes: sizes(["XXLGE", "XLGE", "LGE", "MED", "SML"]), defects: ROMA_DEFECTS, draft: true },
+  {
+    id: "berenjena", name: "Eggplant", sheetTitle: "Berenjena", brand: "SPV & Paris",
+    labels: SPV, quiche: true,
+    sizes: [16, 18, 24, 32, 40].map((n) => ({ code: `${n}'s`, fixedCount: n })),
+    defects: [
+      "Cicatriz", "Deforme", "Bofa", "Golpe", "Mancha café", "Quemada sol", "Cáliz manchado", "Raspones",
+      "Daño mecánico", "Floja", "Sin etiqueta", "Sucia (lodo)", "Pudrición", "Sazona", "Otros / tamaño chico",
+    ],
+  },
+  { id: "chile", name: "Green Bells", sheetTitle: "Chile bola", brand: "SPV & Paris", labels: SPV,
+    sizes: [{ code: "JUMBO" }, { code: "XL" }, { code: "LG" }, { code: "MD" }, { code: "SM" }, { code: "XSM" }],
+    defects: BELL_DEFECTS },
+  { id: "bell-red", name: "Red Bells", sheetTitle: "Chile bola rojo", brand: "SPV & Paris", labels: SPV,
+    sizes: BELL_COLOR_SIZES, defects: COLOR_BELL_DEFECTS, draft: true },
+  { id: "bell-yellow", name: "Yellow Bells", sheetTitle: "Chile bola amarillo", brand: "SPV & Paris", labels: SPV,
+    sizes: BELL_COLOR_SIZES, defects: COLOR_BELL_DEFECTS, draft: true },
+  { id: "bell-orange", name: "Orange Bells", sheetTitle: "Chile bola naranja", brand: "SPV & Paris", labels: SPV,
+    sizes: BELL_COLOR_SIZES, defects: COLOR_BELL_DEFECTS, draft: true },
+
+  // ── The Wolf ──
+  { id: "ejote", name: "Green Beans", sheetTitle: "Ejote", brand: "The Wolf", labels: WOLF,
+    sizes: QUOTE_SQUASH, defects: BEAN_DEFECTS, draft: true },
+  { id: "italiana", name: "Italian Squash", sheetTitle: "Italiana", brand: "The Wolf", labels: WOLF,
+    sizes: SQUASH_SIZES, defects: SQUASH_DEFECTS },
+  { id: "amarilla", name: "Yellow Squash", sheetTitle: "Calabaza amarilla", brand: "The Wolf", labels: WOLF,
+    sizes: QUOTE_SQUASH, defects: SQUASH_DEFECTS, draft: true },
+  { id: "gris", name: "Gray Squash", sheetTitle: "Gray", brand: "The Wolf", labels: WOLF,
+    sizes: SQUASH_SIZES, defects: SQUASH_DEFECTS },
+
+  // ── Mr. Produce ──
+  { id: "jalapeno", name: "Jalapeño", sheetTitle: "Chile jalapeño", brand: "Mr. Produce", labels: MR,
+    sizes: sizes(["XL"]), defects: CHILE_DEFECTS, draft: true },
+  { id: "anaheim", name: "Anaheim", sheetTitle: "Chile anaheim", brand: "Mr. Produce", labels: MR,
+    sizes: sizes(["Standard"]), defects: CHILE_DEFECTS, draft: true },
+  { id: "poblano", name: "Poblano", sheetTitle: "Chile poblano", brand: "Mr. Produce", labels: MR,
+    sizes: sizes(["Standard"]), defects: CHILE_DEFECTS, draft: true },
+  { id: "serrano", name: "Serrano", sheetTitle: "Chile serrano", brand: "Mr. Produce", labels: MR,
+    sizes: sizes(["XL"]), defects: CHILE_DEFECTS, draft: true },
+  { id: "caribe", name: "Caribe", sheetTitle: "Chile caribe", brand: "Mr. Produce", labels: MR,
+    sizes: sizes(["Standard"]), defects: CHILE_DEFECTS, draft: true },
+  { id: "tomatillo", name: "Tomatillo", sheetTitle: "Tomatillo", brand: "Mr. Produce", labels: MR,
+    sizes: sizes(["Husk", "Peeled"]), defects: TOMATILLO_DEFECTS, draft: true },
+];
+
+export const TEMPLATE_GROUPS = ["SPV & Paris", "The Wolf", "Mr. Produce"] as const;
+
+const PHOTOS: Record<string, string> = { "romas": "roma-tomatoes", "berenjena": "eggplant", "chile": "green-bells", "bell-red": "red-bells", "bell-yellow": "yellow-bells", "bell-orange": "orange-bells", "ejote": "green-beans", "italiana": "italian-squash", "amarilla": "yellow-squash", "gris": "grey-squash", "jalapeno": "jalapeno", "anaheim": "anaheim", "poblano": "poblano", "serrano": "serrano", "caribe": "caribe", "tomatillo": "tomatillo" };
+TEMPLATES.forEach((t) => { t.photo = `/produce/thumbs/${PHOTOS[t.id]}.jpg`; });
+
+export const BRAND_LOGOS: Record<string, string> = {
+  "SPV & Paris": "/brands/spv-paris.jpg",
+  "The Wolf": "/brands/wolf.jpg",
+  "Mr. Produce": "/brands/mr-produce.jpg",
+};
+
+export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+
+/* ---------- inspection model ---------- */
+
+export type Box = {
+  id: string;
+  size: string;
+  label: string;
+  packer: string;
+  uniformity: Rating;
+  color: Rating;
+  quiche?: Quiche;
+  count: number | null;
+  weight: number | null;
+  defects: Record<string, number>;
+  photos: string[];
+};
+
+export type PalletTag = { code: string; text: string };
+
+export type Decision = "" | "pass" | "regrade" | "hold" | "reject";
+
+/** Who a report is for. Older sends without one went to the customer. */
+export type Audience = "grower" | "customer";
+export const AUDIENCE_LABEL: Record<Audience, string> = { grower: "Grower / shipper", customer: "Customer" };
+
+export type Inspection = {
+  id: string;
+  templateId: string;
+  label: string;
+  date: string; // YYYY-MM-DD ("" when the paper sheet had no date)
+  temps: string[];
+  inspector: string;
+  tags: PalletTag[];
+  boxes: Box[];
+  notes: string;
+  decision: Decision;
+  status: "draft" | "done";
+  /** Seeded from a paper sheet; the handwriting may need checking. */
+  fromPaper?: string;
+  createdAt: string;
+
+  /* ---- reports (all optional; older inspections have none) ----
+     Two recipients: the grower / shipper whose product HM received
+     (gets results by packer) and HM's customer (no packer detail). */
+  growerName?: string;
+  growerEmail?: string;
+  customerName?: string;
+  customerEmail?: string;
+  ccEmail?: string;
+  lotNumber?: string;
+  poNumber?: string;
+  receivedQty?: string;
+  orderedQty?: string;
+  origin?: string;
+  /** 1–5; null/undefined = use the score suggested by the grade. */
+  score?: number | null;
+  reportComments?: string;
+  /** Pallet, labels, open box, thermometer — the shots that lead the report. */
+  loadPhotos?: string[];
+  sent?: { to: string; at: string; id?: string; audience?: Audience }[];
+};
+
+/* ---------- report scoring ----------
+   The customer report carries a 1–5 condition score, the way receivers'
+   reports do (5 Excellent … 1 Very poor). The suggestion comes from the
+   share of clean pieces; the inspector can override it. Thresholds are a
+   starting point for HM to adjust. */
+export const CONDITIONS: Record<number, { code: string; label: string }> = {
+  5: { code: "EQ", label: "Excellent quality" },
+  4: { code: "GQ", label: "Good quality" },
+  3: { code: "FQ", label: "Fair quality" },
+  2: { code: "PQ", label: "Poor quality" },
+  1: { code: "VP", label: "Very poor quality" },
+};
+export const suggestedScore = (grade: number | null): number | null =>
+  grade == null ? null : grade >= 0.9 ? 5 : grade >= 0.8 ? 4 : grade >= 0.65 ? 3 : grade >= 0.5 ? 2 : 1;
+
+/* ---------- math ---------- */
+
+export const boxCount = (t: Template, b: Box): number => {
+  const fixed = t.sizes.find((s) => s.code === b.size)?.fixedCount;
+  return fixed ?? (b.count ?? 0);
+};
+export const boxDefects = (b: Box) => Object.values(b.defects).reduce((a, n) => a + (n || 0), 0);
+export const boxGrade = (t: Template, b: Box): number | null => {
+  const c = boxCount(t, b);
+  if (!c) return null;
+  return Math.max(0, (c - boxDefects(b)) / c);
+};
+export const countOutOfSpec = (t: Template, b: Box): boolean => {
+  const spec = t.sizes.find((s) => s.code === b.size)?.count;
+  if (!spec || b.count == null) return false;
+  return b.count < spec[0] || b.count > spec[1];
+};
+
+export type Summary = {
+  pieces: number;
+  defects: number;
+  grade: number | null;
+  bySize: { size: string; boxes: number; pieces: number; grade: number | null }[];
+  byDefect: { name: string; n: number; pct: number }[];
+};
+
+export function summarize(t: Template, boxes: Box[]): Summary {
+  let pieces = 0, defects = 0;
+  const sizeMap = new Map<string, { boxes: number; pieces: number; defects: number }>();
+  const defMap = new Map<string, number>();
+  boxes.forEach((b) => {
+    const c = boxCount(t, b), d = boxDefects(b);
+    if (!c) return;
+    pieces += c; defects += d;
+    const s = sizeMap.get(b.size) ?? { boxes: 0, pieces: 0, defects: 0 };
+    s.boxes++; s.pieces += c; s.defects += d; sizeMap.set(b.size, s);
+    Object.entries(b.defects).forEach(([k, n]) => n && defMap.set(k, (defMap.get(k) ?? 0) + n));
+  });
+  const order = t.sizes.map((s) => s.code);
+  return {
+    pieces, defects,
+    grade: pieces ? Math.max(0, (pieces - defects) / pieces) : null,
+    bySize: [...sizeMap.entries()]
+      .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+      .map(([size, s]) => ({ size, boxes: s.boxes, pieces: s.pieces, grade: s.pieces ? Math.max(0, (s.pieces - s.defects) / s.pieces) : null })),
+    byDefect: [...defMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, n]) => ({ name, n, pct: pieces ? n / pieces : 0 })),
+  };
+}
+
+/* Customer-facing English for the inspectors' Spanish defect names.
+   The app keeps the Spanish (what's on HM's sheets); the report and its
+   comments go out in English. */
+export const DEFECT_EN: Record<string, string> = {
+  "Cicatriz": "Scarring", "Cicatriz / manchas": "Scarring / spots",
+  "Deforme / chueco": "Misshapen / crooked", "Deforme": "Misshapen", "Deformes y picudos": "Misshapen / pointed",
+  "Deforme / torcido": "Misshapen / twisted", "Torcido / deforme": "Crooked / misshapen",
+  "Picado / sumido": "Pitting / sunken areas", "Áreas picadas": "Pitted areas", "Picado por tallo": "Stem punctures",
+  "Daño mecánico golpes": "Mechanical damage", "Daño mecánico": "Mechanical damage", "Golpe": "Bruising (impact)",
+  "Sucia": "Dirty", "Sucio": "Dirty", "Sucia (lodo)": "Dirty (mud)", "Sucio x agua / fumagina": "Water stains / sooty mold",
+  "Sucio / materia extraña": "Dirt / foreign material",
+  "Mosaico": "Mosaic virus", "Amarilla": "Yellowing", "Amarillo / sobremaduro": "Yellow / overripe",
+  "Blanda y floja": "Soft / flabby", "Blando": "Soft", "Floja": "Soft / loose", "Blanda / sobremadura": "Soft / overripe",
+  "Magullado": "Bruising", "Quebradas": "Broken", "Quebrado": "Broken",
+  "Daño por gusano": "Worm damage", "Daño gusano": "Worm damage", "Daño por insecto": "Insect damage",
+  "Otros defectos": "Other defects", "Otros / tamaño chico": "Other / undersize", "Tamaño chico": "Undersize",
+  "Tallo podrido": "Stem rot", "Tallo con peluza": "Mold on stem", "Tallo mojado": "Wet stem",
+  "Tallo dañado / sin tallo": "Damaged / missing stem", "Con tallo": "Stems attached",
+  "Podrida": "Decay", "Pudrición": "Decay", "Moho / pudrición": "Mold / decay",
+  "Quemada sol": "Sunburn", "Choro / arrugas": "Wrinkling / shrivel", "Boleado / negro": "Blackened (shoe polish)",
+  "Coloreando": "Turning color", "Coloreando (rojo)": "Turning red", "Color incompleto / verde": "Incomplete color / green",
+  "Silvering": "Silvering", "Tierno o pared delgada": "Tender / thin wall", "Rajadura": "Cracking", "Bicolor": "Two-tone color",
+  "Bofa": "Pithy / spongy", "Mancha café": "Brown spots", "Cáliz manchado": "Stained calyx", "Raspones": "Scrapes",
+  "Sin etiqueta": "Missing label", "Sazona": "Overmature",
+  "Cara de gato": "Catface", "Hombro verde / amarillo": "Green / yellow shoulder", "Color disparejo": "Uneven color",
+  "Roya": "Rust", "Flácido / marchito": "Limp / wilted", "Sobremaduro / fibroso": "Overmature / fibrous",
+  "Quemado por frío": "Chilling injury",
+  "Cáscara rota / abierta": "Torn / open husk", "Cáscara manchada / seca": "Stained / dry husk", "Pegajoso": "Sticky",
+};
+export const defectEn = (name: string) => DEFECT_EN[name] ?? name;
+
+/* Plain-language comments for the customer, written from the inspection —
+   the same kind of line a receiver's report carries ("Count 44–60 · Scarred
+   pieces 23% · …"). The inspector can edit it before sending. */
+export function autoComments(t: Template, ins: Inspection): string {
+  const s = summarize(t, ins.boxes);
+  const counts = ins.boxes.map((b) => boxCount(t, b)).filter((c) => c > 0);
+  const parts: string[] = [];
+  if (counts.length) {
+    const lo = Math.min(...counts), hi = Math.max(...counts);
+    parts.push(`Count ${lo === hi ? lo : `${lo}–${hi}`} per box`);
+  }
+  s.byDefect.slice(0, 5).forEach((d) => parts.push(`${defectEn(d.name)} ${Math.max(1, Math.round(d.pct * 100))}% of pieces`));
+  if (!s.byDefect.length && s.pieces) parts.push("No defects found in the sample");
+  const temps = ins.temps.filter((x) => x.trim());
+  if (temps.length) parts.push(`Temp ${temps.join(" / ")} °F`);
+  if (ins.boxes.length) parts.push(`${ins.boxes.length} box${ins.boxes.length === 1 ? "" : "es"} sampled, ${s.pieces} pieces checked`);
+  return parts.join(" · ");
+}

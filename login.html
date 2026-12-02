@@ -484,13 +484,19 @@ const SUPABASE_URL = 'https://ubdvcjrrbvyibrnvsswo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_8QQJe8SM62Tc-9TKFCqOGg_TCa72cvE';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Where each account lands after signing in. The Quality Control account
+// opens the inspection app; everyone else opens the Daily Quote Sheet.
+function homeFor(email){
+    return (email || '').toLowerCase() === 'qualitycontrol@users.hmdistributors.com' ? '/quality/' : 'quote-tool.html';
+}
+
 // If already logged in with a valid session, redirect
 (async function(){
     try {
         const { data: { session }, error } = await sb.auth.getSession();
         if(error){ console.warn('Session check error:', error); return; }
         if(session && session.user){
-            window.location.href = 'quote-tool.html';
+            window.location.href = homeFor(session.user.email);
         }
     } catch(e){
         console.warn('Session check failed:', e);
@@ -552,7 +558,7 @@ async function handleLogin(e){
         const initials = name.split(/\s+/).filter(Boolean).map(w => w[0]).join('').substring(0,2).toUpperCase();
         sessionStorage.setItem('hm_user', JSON.stringify({ username: name, initials, email }));
 
-        window.location.href = 'quote-tool.html';
+        window.location.href = homeFor(data.user.email);
     } catch(err2){
         btn.classList.remove('loading');
         document.getElementById('loginErrorMsg').textContent = 'Connection error. Please try again.';

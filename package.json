@@ -2,6 +2,7 @@
   "name": "hm-distributors",
   "private": true,
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.63.0"
+    "@anthropic-ai/sdk": "^0.107.0",
+    "@supabase/supabase-js": "^2.106.2"
   }
 }

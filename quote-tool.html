@@ -135,6 +135,12 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 .brand-tab.active{border-bottom-color:var(--brand)}
 .brand-tab-logo{height:28px;width:auto;max-width:72px;object-fit:contain;border-radius:4px;mix-blend-mode:multiply}
 .brand-tab-name{font-size:14px;font-weight:500;color:var(--muted);transition:color .15s}
+.brand-mono{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:700;mix-blend-mode:normal;flex-shrink:0}
+.add-inline{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:11px;border:1px dashed var(--border);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;transition:color .12s,border-color .12s,background .12s}
+.add-inline:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.add-inline svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.brand-empty{padding:28px 16px 6px;text-align:center;color:var(--muted);font-size:14px}
+.brand-empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
 .brand-tab.active .brand-tab-name{color:var(--brand);font-weight:600}
 .bt-count{font-size:12px;font-weight:500;color:var(--muted);background:var(--subtle);border:1px solid var(--border);padding:0 7px;border-radius:999px;line-height:18px;font-variant-numeric:tabular-nums}
 .brand-tab.active .bt-count{background:var(--brand-soft);border-color:transparent;color:var(--brand)}
@@ -556,10 +562,11 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 
     /* Quote sheet: edge to edge */
     .quote-card{margin:0 -16px;border:none;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
-    .brand-tabs{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:50;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 12px;background:rgba(246,248,250,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);overflow:visible}
+    .brand-tabs{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:50;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(80px,1fr);gap:4px;padding:8px 12px;background:rgba(246,248,250,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);overflow-x:auto}
     .brand-tab{flex-direction:column;justify-content:center;gap:3px;padding:7px 4px 6px;border:1px solid transparent;border-radius:10px;margin:0;min-width:0}
     .brand-tab.active{background:#fff;border-color:var(--border);box-shadow:var(--shadow-sm)}
     .brand-tab-logo{height:20px;max-width:56px}
+    .brand-mono{width:20px;font-size:11px;border-radius:5px}
     .brand-tab-name{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
     .bt-count{font-size:10.5px;line-height:15px;padding:0 6px}
     .sheet-toolbar,.quote-footer{display:none}
@@ -676,7 +683,8 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
     .m-chev{width:18px;height:18px;stroke:var(--faint);fill:none;stroke-width:2}
     .card,.settings-card,.pm-list{border-radius:12px}
     .settings-row{padding:14px 16px}
-    .pm-brand-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+    .pm-brand-tabs{display:flex;width:100%;overflow-x:auto;scrollbar-width:none}
+    .pm-tab{flex:1 0 auto}
     .pm-tab{justify-content:center;padding:0 6px;font-size:13px}
     .pm-tab-logo{display:none}
 }
@@ -767,11 +775,7 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
             </div>
 
             <div class="quote-card">
-                <div class="brand-tabs" role="tablist">
-                    <div class="brand-tab active" data-brand="spv" onclick="switchBrand('spv')" role="tab"><img src="svp-paris.jpg" alt="" class="brand-tab-logo"><span class="brand-tab-name">SPV &amp; Paris</span><span class="bt-count" id="count-spv">0/0</span></div>
-                    <div class="brand-tab" data-brand="wolf" onclick="switchBrand('wolf')" role="tab"><img src="wolf.jpg" alt="" class="brand-tab-logo"><span class="brand-tab-name">The Wolf</span><span class="bt-count" id="count-wolf">0/0</span></div>
-                    <div class="brand-tab" data-brand="mr" onclick="switchBrand('mr')" role="tab"><img src="mrproduce.jpg" alt="" class="brand-tab-logo"><span class="brand-tab-name">Mr. Produce</span><span class="bt-count" id="count-mr">0/0</span></div>
-                </div>
+                <div class="brand-tabs" role="tablist" id="brandTabs"></div>
                 <div class="sheet-toolbar">
                     <div class="sheet-progress">
                         <span><strong id="filledTotal">0</strong> of <span id="inputsTotal" class="tnum">0</span> prices filled</span>
@@ -783,11 +787,7 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
                         <span class="legend-ghost" id="ghostLegend" hidden>Gray prices are from your last sent quote</span>
                     </div>
                 </div>
-                <div class="quote-card-body">
-                    <div class="brand-content active" id="brand-spv"></div>
-                    <div class="brand-content" id="brand-wolf"></div>
-                    <div class="brand-content" id="brand-mr"></div>
-                </div>
+                <div class="quote-card-body" id="brandContents"></div>
                 <div class="quote-footer">
                     <div class="disclaimer">All prices are FOB Nogales, AZ, informational, and subject to change without notice. Please call for current availability.</div>
                     <div class="actions">
@@ -804,17 +804,13 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
                 <div>
                     <button class="m-back m-only" onclick="switchView('prefs')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Settings</button>
                     <h1>Products</h1>
-                    <p>The products and sizes that appear on your quote sheet, by brand.</p>
+                    <p>The labels, products and sizes that appear on your quote sheet. Add a new label any time.</p>
                 </div>
                 <div class="header-actions">
                     <button class="btn btn-primary" onclick="addProductModal()"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add product</button>
                 </div>
             </div>
-            <div class="pm-brand-tabs">
-                <button class="pm-tab active" onclick="switchProductBrand('spv',this)"><img src="svp-paris.jpg" class="pm-tab-logo" alt=""><span>SPV &amp; Paris</span></button>
-                <button class="pm-tab" onclick="switchProductBrand('wolf',this)"><img src="wolf.jpg" class="pm-tab-logo" alt=""><span>The Wolf</span></button>
-                <button class="pm-tab" onclick="switchProductBrand('mr',this)"><img src="mrproduce.jpg" class="pm-tab-logo" alt=""><span>Mr. Produce</span></button>
-            </div>
+            <div class="pm-brand-tabs" id="pmBrandTabs"></div>
             <div id="productsList" class="pm-list"></div>
         </section>
 
@@ -827,12 +823,9 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
                 </div>
                 <div class="pm-modal-body">
                     <div class="pm-field">
-                        <label for="pmBrand">Brand</label>
-                        <select id="pmBrand">
-                            <option value="spv">SPV &amp; Paris</option>
-                            <option value="wolf">The Wolf</option>
-                            <option value="mr">Mr. Produce</option>
-                        </select>
+                        <label for="pmBrand">Label</label>
+                        <select id="pmBrand" onchange="pmBrandChanged()"></select>
+                        <input type="text" id="pmNewLabel" placeholder="New label name, e.g. Generic Mexico" style="margin-top:8px" hidden>
                     </div>
                     <div class="pm-field">
                         <label for="pmName">Product name</label>
@@ -1314,7 +1307,7 @@ const Sync = {
         try {
             await sb.from('products').delete().neq('name', '');
             const rows = [];
-            ['spv','wolf','mr'].forEach(brandKey => {
+            brandKeys().forEach(brandKey => {
                 (productData[brandKey] || []).forEach((p, idx) => {
                     rows.push({
                         user_id: currentUserId,
@@ -1338,9 +1331,8 @@ const Sync = {
         try {
             const { data, error } = await sb.from('products').select('*').order('sort_order');
             if(!error && data && data.length > 0){
-                productData.spv = [];
-                productData.wolf = [];
-                productData.mr = [];
+                Object.keys(productData).forEach(k => delete productData[k]);
+                normalizeProducts(productData);
                 data.forEach(p => {
                     const group = {
                         name: p.name,
@@ -1350,9 +1342,12 @@ const Sync = {
                     };
                     if(p.header) group.header = p.header;
                     if(p.subheader) group.subheader = p.subheader;
+                    if(!productData[p.brand_key] && isCustomBrand(p.brand_key)) productData[p.brand_key] = [];
                     if(productData[p.brand_key]) productData[p.brand_key].push(group);
                 });
+                const fixed = normalizeProducts(productData);
                 saveToStorage(STORAGE_KEYS.products, productData);
+                if(fixed) this.saveProducts();
                 rebuildQuoteView();
                 renderProductsList();
             }
@@ -1674,7 +1669,7 @@ async function migrateLocalToCloud(){
         const localProducts = loadFromStorage(STORAGE_KEYS.products);
         if(localProducts && await cloudIsEmpty('products')){
             const rows = [];
-            ['spv','wolf','mr'].forEach(brandKey => {
+            Object.keys(localProducts).forEach(brandKey => {
                 (localProducts[brandKey] || []).forEach((p, idx) => {
                     rows.push({
                         user_id: currentUserId,
@@ -1856,26 +1851,60 @@ const defaultProductData = {
     ],
     mr: [
         { name: 'Jalapeño', theme: 'theme-green', capClass: 'cap-green', sizes: ['XL'] },
-        { name: 'Anaheim', theme: 'theme-green', capClass: 'cap-green', sizes: ['Standard'] },
-        { name: 'Poblano', theme: 'theme-green', capClass: 'cap-green', sizes: ['Standard'] },
+        { name: 'Anaheim', theme: 'theme-green', capClass: 'cap-green', sizes: ['XL'] },
+        { name: 'Poblano', theme: 'theme-green', capClass: 'cap-green', sizes: ['XL'] },
         { name: 'Serrano', theme: 'theme-green', capClass: 'cap-green', sizes: ['XL'] },
-        { name: 'Caribe', theme: 'theme-green', capClass: 'cap-green', sizes: ['Standard'] },
+        { name: 'Caribe', theme: 'theme-green', capClass: 'cap-green', sizes: ['XL'] },
         { name: 'Tomatillo', theme: 'theme-teal', capClass: 'cap-teal', sizes: ['Husk','Peeled'] }
-    ]
+    ],
+    'label:Generic': []
 };
+
+// ── Labels ──
+// The three house labels are fixed; any other label is created on the fly from
+// the Products screen and stored as brand_key "label:<Name>". Generic is always shown.
+const LABEL_PREFIX = 'label:';
+const GENERIC_KEY = 'label:Generic';
+const BUILTIN_BRANDS = {
+    spv:  { name: 'SPV & Paris', logo: 'svp-paris.jpg', labels: ['SPV','Paris','Both'], cols: [['spv-', 'SPV'], ['paris-', 'Paris']] },
+    wolf: { name: 'The Wolf', logo: 'wolf.jpg', labels: ['Wolf'], cols: [['', 'Price'], ['p2-', '#2']] },
+    mr:   { name: 'Mr. Produce', logo: 'mrproduce.jpg', labels: ['Mr. Produce'], cols: [['', 'Price'], ['p2-', '#2']] }
+};
+function isCustomBrand(k){ return typeof k === 'string' && k.startsWith(LABEL_PREFIX) && k.length > LABEL_PREFIX.length; }
+function domId(k){ return String(k).replace(/[^a-zA-Z0-9_-]/g, '_'); }
+function brandKeys(){
+    const custom = Object.keys(productData).filter(isCustomBrand).filter(k => k !== GENERIC_KEY);
+    return ['spv', 'wolf', 'mr', GENERIC_KEY, ...custom];
+}
+function brandInfo(k){
+    if(BUILTIN_BRANDS[k]) return BUILTIN_BRANDS[k];
+    const name = isCustomBrand(k) ? k.slice(LABEL_PREFIX.length) : String(k);
+    const slug = domId(name.toLowerCase());
+    return { name, logo: null, labels: [name], cols: [[`lb-${slug}-`, 'Price'], [`lb-${slug}-p2-`, '#2']] };
+}
+// Keep every label present and apply catalog fixes; returns true if anything changed
+function normalizeProducts(pd){
+    let changed = false;
+    ['spv', 'wolf', 'mr', GENERIC_KEY].forEach(k => { if(!Array.isArray(pd[k])) pd[k] = []; });
+    // Chilis are quoted XL (LG can be added later); no "Standard" size
+    pd.mr.forEach(g => {
+        if((g.sizes || []).some(sz => /^standard$/i.test(String(sz).trim()))){
+            g.sizes = [...new Set(g.sizes.map(sz => /^standard$/i.test(String(sz).trim()) ? 'XL' : sz))];
+            changed = true;
+        }
+    });
+    return changed;
+}
 
 // Load products from localStorage or use defaults
 const productData = loadFromStorage(STORAGE_KEYS.products) || JSON.parse(JSON.stringify(defaultProductData));
+normalizeProducts(productData);
 
 function saveProducts(){
     Sync.saveProducts();
 }
 
-const brandMeta = {
-    spv: { name: 'SPV & Paris', logo: 'svp-paris.jpg', labels: ['SPV','Paris','Both'] },
-    wolf: { name: 'The Wolf', logo: 'wolf.jpg', labels: ['Wolf'] },
-    mr: { name: 'Mr. Produce', logo: 'mrproduce.jpg', labels: ['Mr. Produce'] }
-};
+const brandMeta = new Proxy({}, { get: (_, k) => brandInfo(k) });
 
 // Load clients from localStorage (starts empty — user adds their own)
 const clients = loadFromStorage(STORAGE_KEYS.clients) || [];
@@ -1905,11 +1934,7 @@ const svgIcons = {
 // ══════════════════════════════════════════
 
 // Column definitions per brand: [input id prefix, column label]
-const BRAND_COLUMNS = {
-    spv:  [['spv-', 'SPV'], ['paris-', 'Paris']],
-    wolf: [['', 'Price'], ['p2-', '#2']],
-    mr:   [['', 'Price']]
-};
+const BRAND_COLUMNS = new Proxy({}, { get: (_, k) => brandInfo(k).cols });
 
 // Last sent quote, used for gray "ghost" prices and change indicators
 let lastSentCache = loadFromStorage(STORAGE_KEYS.lastSent);
@@ -1925,11 +1950,12 @@ function escapeHtml(s){
 }
 
 function renderBrandProducts(brandKey){
-    const container = document.getElementById(`brand-${brandKey}`);
-    const products = productData[brandKey];
+    const container = document.getElementById(`brand-${domId(brandKey)}`);
+    const products = productData[brandKey] || [];
     const cols = BRAND_COLUMNS[brandKey];
     const last = (lastSentCache && lastSentCache.prices) || {};
-    const gridClass = brandKey === 'wolf' ? 'brand-products two-col' : 'brand-products';
+    const gridClass = BRAND_COLUMNS[brandKey].length > 1 && brandKey !== 'spv' ? 'brand-products two-col' : 'brand-products';
+    const bname = escapeHtml(brandMeta[brandKey].name);
     let html = `<div class="${gridClass}">`;
     products.forEach(group => {
         const note = group.subheader || group.header || '';
@@ -1955,7 +1981,9 @@ function renderBrandProducts(brandKey){
         </div>`;
     });
     html += '</div>';
-    html += `<button type="button" class="show-all" id="showall-${brandKey}" onclick="toggleShowAll('${brandKey}')" hidden></button>`;
+    if(!products.length) html = `<div class="brand-empty"><b>No products under ${bname} yet</b>Add a product, its sizes, and it shows up here.</div>`;
+    html += `<button type="button" class="show-all" id="showall-${domId(brandKey)}" data-brand="${escapeHtml(brandKey)}" onclick="toggleShowAll(this.dataset.brand)" hidden></button>`;
+    html += `<button type="button" class="add-inline" data-brand="${escapeHtml(brandKey)}" onclick="addProductModal(this.dataset.brand)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add a product to ${bname}</button>`;
     container.innerHTML = html;
 }
 
@@ -1966,9 +1994,32 @@ function toggleShowAll(brandKey){
     updateCount();
 }
 
+let activeBrand = 'spv';
+function brandLogoHtml(k, cls){
+    const b = brandMeta[k];
+    return b.logo ? `<img src="${b.logo}" alt="" class="${cls}">` : `<span class="${cls} brand-mono">${escapeHtml(b.name.trim().charAt(0).toUpperCase() || '?')}</span>`;
+}
+// Tabs, panels, Products-page tabs and the label picker, from the current labels
+function renderBrandShell(){
+    const keys = brandKeys();
+    if(!keys.includes(activeBrand)) activeBrand = 'spv';
+    if(!keys.includes(pmActiveBrand)) pmActiveBrand = 'spv';
+    document.getElementById('brandTabs').innerHTML = keys.map(k =>
+        `<div class="brand-tab${k === activeBrand ? ' active' : ''}" data-brand="${escapeHtml(k)}" onclick="switchBrand(this.dataset.brand)" role="tab">${brandLogoHtml(k, 'brand-tab-logo')}<span class="brand-tab-name">${escapeHtml(brandMeta[k].name)}</span><span class="bt-count" id="count-${domId(k)}">0/0</span></div>`).join('');
+    document.getElementById('brandContents').innerHTML = keys.map(k =>
+        `<div class="brand-content${k === activeBrand ? ' active' : ''}" id="brand-${domId(k)}"></div>`).join('');
+    document.getElementById('pmBrandTabs').innerHTML = keys.map(k => {
+        const b = brandMeta[k];
+        return `<button class="pm-tab${k === pmActiveBrand ? ' active' : ''}" data-brand="${escapeHtml(k)}" onclick="switchProductBrand(this.dataset.brand,this)">${b.logo ? `<img src="${b.logo}" class="pm-tab-logo" alt="">` : ''}<span>${escapeHtml(b.name)}</span></button>`;
+    }).join('');
+    document.getElementById('pmBrand').innerHTML = keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(brandMeta[k].name)}</option>`).join('')
+        + '<option value="__new">+ New label…</option>';
+}
+
 function switchBrand(brandKey){
+    activeBrand = brandKey;
     document.querySelectorAll('.brand-tab').forEach(t => t.classList.toggle('active', t.dataset.brand === brandKey));
-    document.querySelectorAll('.brand-content').forEach(c => c.classList.toggle('active', c.id === `brand-${brandKey}`));
+    document.querySelectorAll('.brand-content').forEach(c => c.classList.toggle('active', c.id === `brand-${domId(brandKey)}`));
     // On a phone the tabs stay pinned; bring the new brand's first product into view
     const card = document.querySelector('.quote-card');
     const pinned = document.querySelector('.brand-tabs');
@@ -1979,15 +2030,17 @@ function switchBrand(brandKey){
 
 function renderProducts(){
     totalInputs = 0;
-    ['spv','wolf','mr'].forEach(key => renderBrandProducts(key));
+    renderBrandShell();
+    brandKeys().forEach(key => renderBrandProducts(key));
     document.getElementById('ghostLegend').hidden = !(lastSentCache && lastSentCache.prices);
     updateCount();
 }
 
 function updateCount(){
     let filledAll = 0, totalAll = 0;
-    ['spv','wolf','mr'].forEach(brandKey => {
-        const container = document.getElementById(`brand-${brandKey}`);
+    brandKeys().forEach(brandKey => {
+        const container = document.getElementById(`brand-${domId(brandKey)}`);
+        if(!container) return;
         const inputs = container.querySelectorAll('.price-input');
         let filled = 0;
         inputs.forEach(inp => {
@@ -2025,12 +2078,12 @@ function updateCount(){
         });
         const showAll = showAllBrands.has(brandKey);
         container.classList.toggle('compact', filled > 0 && !showAll);
-        const more = document.getElementById(`showall-${brandKey}`);
+        const more = document.getElementById(`showall-${domId(brandKey)}`);
         if(more){
             more.hidden = filled === 0 || emptyGroups === 0;
             more.textContent = showAll ? 'Show only products with prices' : `Show all products (${emptyGroups} more)`;
         }
-        const badge = document.getElementById(`count-${brandKey}`);
+        const badge = document.getElementById(`count-${domId(brandKey)}`);
         if(badge){
             badge.textContent = `${filled}/${inputs.length}`;
             badge.classList.toggle('done', filled === inputs.length && inputs.length > 0);
@@ -2215,70 +2268,25 @@ function previewQuote(){
     </div>`;
 
     // Brand sections — skip empty rows and empty groups
-    ['spv','wolf','mr'].forEach(brandKey => {
+    brandKeys().forEach(brandKey => {
         const brand = brandMeta[brandKey];
-        const products = productData[brandKey];
-        const isSpvDual = brandKey === 'spv';
-        const isWolfDual = brandKey === 'wolf';
-
-        // Build filtered group blocks
+        const cols = BRAND_COLUMNS[brandKey];
         let brandHtml = '';
-        products.forEach(group => {
+        (productData[brandKey] || []).forEach(group => {
             const note = group.subheader || group.header || '';
-            let rowsHtml = '';
-            group.sizes.forEach(size => {
-                const id = makeId(group.name, size);
-                if(isSpvDual){
-                    const spvInp = document.getElementById('spv-' + id);
-                    const parisInp = document.getElementById('paris-' + id);
-                    const spvRaw = spvInp && spvInp.value ? spvInp.value : '';
-                    const parisRaw = parisInp && parisInp.value ? parisInp.value : '';
-                    if(!spvRaw && !parisRaw) return;
-                    const spvVal = spvRaw ? (spvRaw.match(/^\d/) ? `$${parseFloat(spvRaw).toFixed(2)}` : spvRaw) : '';
-                    const parisVal = parisRaw ? (parisRaw.match(/^\d/) ? `$${parseFloat(parisRaw).toFixed(2)}` : parisRaw) : '';
-                    rowsHtml += `<tr><td>${size}</td>${spvVal ? `<td>${spvVal}</td>` : '<td class="no-price">\u2014</td>'}${parisVal ? `<td>${parisVal}</td>` : '<td class="no-price">\u2014</td>'}</tr>`;
-                } else if(isWolfDual){
-                    const inp = document.getElementById(id);
-                    const p2Inp = document.getElementById('p2-' + id);
-                    const raw = inp && inp.value ? inp.value : '';
-                    const p2Raw = p2Inp && p2Inp.value ? p2Inp.value : '';
-                    if(!raw && !p2Raw) return;
-                    const val = raw ? (raw.match(/^\d/) ? `$${parseFloat(raw).toFixed(2)}` : raw) : '';
-                    const p2Val = p2Raw ? (p2Raw.match(/^\d/) ? `$${parseFloat(p2Raw).toFixed(2)}` : p2Raw) : '';
-                    rowsHtml += `<tr><td>${size}</td>${val ? `<td>${val}</td>` : '<td class="no-price">\u2014</td>'}${p2Val ? `<td>${p2Val}</td>` : '<td class="no-price">\u2014</td>'}</tr>`;
-                } else {
-                    const inp = document.getElementById(id);
-                    const raw = inp && inp.value ? inp.value : '';
-                    if(!raw) return;
-                    const val = raw.match(/^\d/) ? `$${parseFloat(raw).toFixed(2)}` : raw;
-                    rowsHtml += `<tr><td>${size}</td><td>${val}</td></tr>`;
-                }
-            });
-
+            const rowsHtml = filledRowsFor(brandKey, group).map(r =>
+                `<tr><td>${escapeHtml(r.size)}</td>${r.vals.map(v => v ? `<td>${v}</td>` : '<td class="no-price">\u2014</td>').join('')}</tr>`).join('');
             if(!rowsHtml) return; // skip empty group
-
-            if(isSpvDual){
-                brandHtml += `<table class="pdf-table">
-                    <caption class="${group.capClass}">${group.name}</caption>
-                    <thead><tr><th>Size</th><th>SPV</th><th>Paris</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
-            } else if(isWolfDual){
-                brandHtml += `<table class="pdf-table">
-                    <caption class="${group.capClass}">${group.name}</caption>
-                    <thead><tr><th>Size</th><th>Price</th><th>#2</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
-            } else {
-                brandHtml += `<table class="pdf-table">
-                    <caption class="${group.capClass}">${group.name}</caption>
-                    <thead><tr><th>Size</th><th>Price</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
-            }
-            if(note) brandHtml += `<div class="pdf-table-note">${note}</div>`;
+            brandHtml += `<table class="pdf-table">
+                <caption class="${group.capClass}">${escapeHtml(group.name)}</caption>
+                <thead><tr><th>Size</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+            if(note) brandHtml += `<div class="pdf-table-note">${escapeHtml(note)}</div>`;
         });
-
         if(!brandHtml) return; // skip empty brand
-
         html += `<div class="pdf-brand">
             <div class="pdf-brand-header">
-                <img src="${brand.logo}" alt="${brand.name}">
-                <h2>${brand.name}</h2>
+                ${brand.logo ? `<img src="${brand.logo}" alt="${escapeHtml(brand.name)}">` : ''}
+                <h2>${escapeHtml(brand.name)}</h2>
             </div>${brandHtml}</div>`;
     });
 
@@ -2613,15 +2621,15 @@ function buildEmailBody(recipientName, baseUrl){
 
     // Brand sections
     const sections = [];
-    ['spv','wolf','mr'].forEach(brandKey => {
+    brandKeys().forEach(brandKey => {
         const brand = brandMeta[brandKey];
         const cols = BRAND_COLUMNS[brandKey];
-        const groups = productData[brandKey].map(g => ({ g, rows: filledRowsFor(brandKey, g) })).filter(x => x.rows.length);
+        const groups = (productData[brandKey] || []).map(g => ({ g, rows: filledRowsFor(brandKey, g) })).filter(x => x.rows.length);
         if(!groups.length) return;
 
         let b = `<tr><td style="padding:12px 33px 0;">`;
         b += `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-bottom:1px solid ${LINE};"><tr>`;
-        b += `<td valign="middle" style="padding:0 0 6px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding-right:10.5px;"><img src="${img(brand.logo)}" alt="" height="24" style="height:24px;width:auto;display:block;" /></td><td valign="middle" style="${F}font-size:16px;font-weight:bold;color:${INK};">${brand.name}</td></tr></table></td>`;
+        b += `<td valign="middle" style="padding:0 0 6px;"><table border="0" cellpadding="0" cellspacing="0"><tr>${brand.logo ? `<td valign="middle" style="padding-right:10.5px;"><img src="${img(brand.logo)}" alt="" height="24" style="height:24px;width:auto;display:block;" /></td>` : ''}<td valign="middle" style="${F}font-size:16px;font-weight:bold;color:${INK};">${escapeHtml(brand.name)}</td></tr></table></td>`;
         b += `</tr></table>`;
 
         const perRow = 3;
@@ -2818,18 +2826,18 @@ function switchProductBrand(key, btn){
 
 function renderProductsList(){
     const list = document.getElementById('productsList');
-    const products = productData[pmActiveBrand];
+    const products = productData[pmActiveBrand] || [];
     if(!products.length){
-        list.innerHTML = '<div class="pm-empty">No products yet. Click "Add Product" to get started.</div>';
+        list.innerHTML = `<div class="pm-empty">No products under ${escapeHtml(brandMeta[pmActiveBrand].name)} yet. Click "Add product" to get started.</div>`;
         return;
     }
     list.innerHTML = products.map((p, i) => `
         <div class="pm-card">
             <div class="pm-card-color ${p.capClass}"></div>
             <div class="pm-card-info">
-                <div class="pm-card-name">${p.name}</div>
-                ${p.subheader ? `<div class="pm-card-note">${p.subheader}</div>` : p.header ? `<div class="pm-card-note">${p.header}</div>` : ''}
-                <div class="pm-card-sizes">${p.sizes.map(s => `<span class="pm-card-size">${s}</span>`).join('')}</div>
+                <div class="pm-card-name">${escapeHtml(p.name)}</div>
+                ${p.subheader ? `<div class="pm-card-note">${escapeHtml(p.subheader)}</div>` : p.header ? `<div class="pm-card-note">${escapeHtml(p.header)}</div>` : ''}
+                <div class="pm-card-sizes">${p.sizes.map(s => `<span class="pm-card-size">${escapeHtml(s)}</span>`).join('')}</div>
             </div>
             <div class="pm-card-actions">
                 <button class="pm-card-btn edit" onclick="editProduct(${i})" title="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -2839,11 +2847,21 @@ function renderProductsList(){
     `).join('');
 }
 
-function addProductModal(){
+function pmBrandChanged(){
+    const isNew = document.getElementById('pmBrand').value === '__new';
+    const inp = document.getElementById('pmNewLabel');
+    inp.hidden = !isNew;
+    if(isNew) inp.focus();
+}
+
+function addProductModal(brand){
     pmEditIndex = -1;
     pmSizes = [];
-    document.getElementById('pmModalTitle').textContent = 'Add Product';
+    if(brand && brandKeys().includes(brand)) pmActiveBrand = brand;
+    document.getElementById('pmModalTitle').textContent = `Add product`;
     document.getElementById('pmBrand').value = pmActiveBrand;
+    document.getElementById('pmNewLabel').value = '';
+    document.getElementById('pmNewLabel').hidden = true;
     document.getElementById('pmName').value = '';
     document.getElementById('pmNote').value = '';
     selectPmColor(document.querySelector('.pm-color-btn[data-theme="green"]'));
@@ -2855,8 +2873,10 @@ function editProduct(idx){
     pmEditIndex = idx;
     const p = productData[pmActiveBrand][idx];
     pmSizes = [...p.sizes];
-    document.getElementById('pmModalTitle').textContent = 'Edit Product';
+    document.getElementById('pmModalTitle').textContent = 'Edit product';
     document.getElementById('pmBrand').value = pmActiveBrand;
+    document.getElementById('pmNewLabel').value = '';
+    document.getElementById('pmNewLabel').hidden = true;
     document.getElementById('pmName').value = p.name;
     document.getElementById('pmNote').value = p.subheader || p.header || '';
     const themeName = p.theme.replace('theme-','');
@@ -2870,9 +2890,14 @@ function deleteProduct(idx){
     const p = productData[pmActiveBrand][idx];
     if(!confirm(`Delete "${p.name}"?`)) return;
     productData[pmActiveBrand].splice(idx, 1);
+    // A label you made disappears with its last product (Generic always stays)
+    if(isCustomBrand(pmActiveBrand) && pmActiveBrand !== GENERIC_KEY && !productData[pmActiveBrand].length){
+        delete productData[pmActiveBrand];
+        pmActiveBrand = 'spv';
+    }
     saveProducts();
-    renderProductsList();
     rebuildQuoteView();
+    renderProductsList();
     showToast(svgIcons.trash, `${p.name} removed`);
 }
 
@@ -2887,13 +2912,14 @@ function selectPmColor(btn){
 
 function renderPmSizes(){
     const container = document.getElementById('pmSizes');
-    container.innerHTML = pmSizes.map((s, i) => `<span class="pm-size-tag">${s}<button onclick="removePmSize(${i})">&times;</button></span>`).join('');
+    container.innerHTML = pmSizes.map((s, i) => `<span class="pm-size-tag">${escapeHtml(s)}<button onclick="removePmSize(${i})">&times;</button></span>`).join('');
 }
 
 function addPmSize(){
     const inp = document.getElementById('pmNewSize');
     const val = inp.value.trim();
     if(!val) return;
+    if(pmSizes.some(s => s.toLowerCase() === val.toLowerCase())){ inp.value = ''; return; }
     pmSizes.push(val);
     inp.value = '';
     renderPmSizes();
@@ -2907,35 +2933,49 @@ function removePmSize(idx){
 
 function savePmProduct(){
     const name = document.getElementById('pmName').value.trim();
-    const brand = document.getElementById('pmBrand').value;
+    let brand = document.getElementById('pmBrand').value;
     const note = document.getElementById('pmNote').value.trim();
     const colorBtn = document.querySelector('.pm-color-btn.active');
     const theme = `theme-${colorBtn.dataset.theme}`;
     const capClass = colorBtn.dataset.cap;
 
     if(!name){ showToast(svgIcons.alert, 'Please enter a product name'); return; }
+    // A size typed but not yet added with the Add button still counts
+    const pending = document.getElementById('pmNewSize').value.trim();
+    if(pending){ addPmSize(); }
     if(pmSizes.length === 0){ showToast(svgIcons.alert, 'Add at least one size'); return; }
+    if(brand === '__new'){
+        const label = document.getElementById('pmNewLabel').value.trim().replace(/\s+/g, ' ');
+        if(!label){ showToast(svgIcons.alert, 'Type a name for the new label'); return; }
+        const existing = brandKeys().find(k => brandMeta[k].name.toLowerCase() === label.toLowerCase());
+        brand = existing || LABEL_PREFIX + label;
+        if(!productData[brand]) productData[brand] = [];
+    }
 
     const product = { name, theme, capClass, sizes: [...pmSizes] };
     if(note) product.subheader = note;
 
     if(pmEditIndex >= 0){
-        productData[pmActiveBrand][pmEditIndex] = product;
+        if(brand === pmActiveBrand){
+            productData[pmActiveBrand][pmEditIndex] = product;
+        } else {
+            // Moved to another label
+            productData[pmActiveBrand].splice(pmEditIndex, 1);
+            if(isCustomBrand(pmActiveBrand) && pmActiveBrand !== GENERIC_KEY && !productData[pmActiveBrand].length) delete productData[pmActiveBrand];
+            productData[brand].push(product);
+        }
         showToast(svgIcons.check, `${name} updated`);
     } else {
         productData[brand].push(product);
-        if(brand !== pmActiveBrand){
-            pmActiveBrand = brand;
-            document.querySelectorAll('.pm-tab').forEach(t => t.classList.remove('active'));
-            document.querySelector(`.pm-tab:nth-child(${brand==='spv'?1:brand==='wolf'?2:3})`).classList.add('active');
-        }
-        showToast(svgIcons.check, `${name} added`);
+        showToast(svgIcons.check, `${name} added to ${brandMeta[brand].name}`);
     }
+    pmActiveBrand = brand;
+    if(currentView === 'quote') activeBrand = brand;
 
     closePmModal();
     saveProducts();
-    renderProductsList();
     rebuildQuoteView();
+    renderProductsList();
 }
 
 function rebuildQuoteView(){
@@ -3028,10 +3068,10 @@ function setHistoryType(type){
 // Prices of one saved quote, grouped by brand and product
 function quotePricesTable(prices){
     let html = '';
-    ['spv','wolf','mr'].forEach(brandKey => {
+    brandKeys().forEach(brandKey => {
         const cols = BRAND_COLUMNS[brandKey];
         let brandRows = '';
-        productData[brandKey].forEach(group => {
+        (productData[brandKey] || []).forEach(group => {
             let groupRows = '';
             group.sizes.forEach(size => {
                 const id = makeId(group.name, size);
@@ -3156,11 +3196,11 @@ async function renderTrends(){
 
     const recent = sent.slice(0, 10).reverse();
     let html = '';
-    ['spv','wolf','mr'].forEach(brandKey => {
+    brandKeys().forEach(brandKey => {
         const cols = BRAND_COLUMNS[brandKey];
         const [prefix, colLabel] = cols[0];
         let rows = '';
-        productData[brandKey].forEach(group => {
+        (productData[brandKey] || []).forEach(group => {
             group.sizes.forEach(size => {
                 const id = prefix + makeId(group.name, size);
                 const series = recent.map(h => parsePrice(h.data && h.data.prices && h.data.prices[id])).filter(v => v !== null);

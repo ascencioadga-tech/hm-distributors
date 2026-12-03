@@ -184,6 +184,10 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 .pg-head h3{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-note{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-count{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-edit{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px -4px -4px 0;border:none;border-radius:6px;background:transparent;color:var(--faint);cursor:pointer;flex-shrink:0}
+.pg-edit:hover{background:var(--subtle);color:var(--text)}
+.pg-edit svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pm-modal-footer .pm-del{margin-right:auto}
 .pg-count.done{color:var(--ok-fg);font-weight:600}
 .theme-red .pg-dot{background:#e5424d}
 .theme-green .pg-dot{background:#3d9a2a}
@@ -625,6 +629,7 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
     .sheet-cancel{width:100%;height:50px;margin-top:8px;border:none;border-radius:12px;background:var(--subtle);font-size:16px;font-weight:600;color:var(--text)}
     .modal-footer,.pm-modal-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
     .modal-footer .btn,.pm-modal-footer .btn{flex:1;height:44px;font-size:15px}
+    .pg-edit{width:36px;height:36px;margin:-8px -8px -8px 0}
     .input,.pm-field input,.pm-field select,.pm-add-size input{height:44px;font-size:16px}
     .drawer{width:100%}
     .pdf-overlay{padding:0}
@@ -856,6 +861,7 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
                     </div>
                 </div>
                 <div class="pm-modal-footer">
+                    <button class="btn btn-danger-ghost pm-del" id="pmDelete" onclick="deleteProduct(pmEditIndex, true)" hidden>Delete</button>
                     <button class="btn btn-secondary" onclick="closePmModal()">Cancel</button>
                     <button class="btn btn-primary" onclick="savePmProduct()">Save product</button>
                 </div>
@@ -1886,6 +1892,21 @@ function brandInfo(k){
 function normalizeProducts(pd){
     let changed = false;
     ['spv', 'wolf', 'mr', GENERIC_KEY].forEach(k => { if(!Array.isArray(pd[k])) pd[k] = []; });
+    // One card per product: same name under the same label -> sizes merged
+    Object.keys(pd).forEach(k => {
+        if(!Array.isArray(pd[k])) return;
+        const seen = new Map(), out = [];
+        pd[k].forEach(g => {
+            const key = String(g.name || '').trim().toLowerCase();
+            const first = seen.get(key);
+            if(first){
+                (g.sizes || []).forEach(sz => { if(!first.sizes.some(x => String(x).toLowerCase() === String(sz).toLowerCase())) first.sizes.push(sz); });
+                if(!first.subheader && !first.header && (g.subheader || g.header)) first.subheader = g.subheader || g.header;
+                changed = true;
+            } else { seen.set(key, g); out.push(g); }
+        });
+        pd[k] = out;
+    });
     // Chilis are quoted XL (LG can be added later); no "Standard" size
     pd.mr.forEach(g => {
         if((g.sizes || []).some(sz => /^standard$/i.test(String(sz).trim()))){
@@ -1957,7 +1978,7 @@ function renderBrandProducts(brandKey){
     const gridClass = BRAND_COLUMNS[brandKey].length > 1 && brandKey !== 'spv' ? 'brand-products two-col' : 'brand-products';
     const bname = escapeHtml(brandMeta[brandKey].name);
     let html = `<div class="${gridClass}">`;
-    products.forEach(group => {
+    products.forEach((group, gIdx) => {
         const note = group.subheader || group.header || '';
         let rows = '';
         group.sizes.forEach(size => {
@@ -1976,7 +1997,7 @@ function renderBrandProducts(brandKey){
         const colgroup = `<colgroup><col class="c-size">${cols.map(() => '<col>').join('')}</colgroup>`;
         const head = `<tr><th>Size</th>${cols.map(([, label]) => `<th>${label}</th>`).join('')}</tr>`;
         html += `<div class="product-group ${group.theme}">
-            <div class="pg-head"><span class="pg-dot"></span><h3>${escapeHtml(group.name)}</h3>${note ? `<span class="pg-note">${escapeHtml(note)}</span>` : ''}<span class="pg-count"></span></div>
+            <div class="pg-head"><span class="pg-dot"></span><h3>${escapeHtml(group.name)}</h3>${note ? `<span class="pg-note">${escapeHtml(note)}</span>` : ''}<span class="pg-count"></span><button type="button" class="pg-edit" data-brand="${escapeHtml(brandKey)}" data-idx="${gIdx}" onclick="editProduct(+this.dataset.idx, this.dataset.brand)" title="Edit or delete ${escapeHtml(group.name)}" aria-label="Edit ${escapeHtml(group.name)}"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button></div>
             <table class="pg-table cols-${cols.length}">${colgroup}<thead>${head}</thead><tbody>${rows}</tbody></table>
         </div>`;
     });
@@ -2859,6 +2880,7 @@ function addProductModal(brand){
     pmSizes = [];
     if(brand && brandKeys().includes(brand)) pmActiveBrand = brand;
     document.getElementById('pmModalTitle').textContent = `Add product`;
+    document.getElementById('pmDelete').hidden = true;
     document.getElementById('pmBrand').value = pmActiveBrand;
     document.getElementById('pmNewLabel').value = '';
     document.getElementById('pmNewLabel').hidden = true;
@@ -2869,11 +2891,13 @@ function addProductModal(brand){
     document.getElementById('pmModal').classList.add('show');
 }
 
-function editProduct(idx){
+function editProduct(idx, brand){
+    if(brand && brandKeys().includes(brand)) pmActiveBrand = brand;
     pmEditIndex = idx;
     const p = productData[pmActiveBrand][idx];
     pmSizes = [...p.sizes];
     document.getElementById('pmModalTitle').textContent = 'Edit product';
+    document.getElementById('pmDelete').hidden = false;
     document.getElementById('pmBrand').value = pmActiveBrand;
     document.getElementById('pmNewLabel').value = '';
     document.getElementById('pmNewLabel').hidden = true;
@@ -2886,9 +2910,11 @@ function editProduct(idx){
     document.getElementById('pmModal').classList.add('show');
 }
 
-function deleteProduct(idx){
+function deleteProduct(idx, fromModal){
     const p = productData[pmActiveBrand][idx];
-    if(!confirm(`Delete "${p.name}"?`)) return;
+    if(!p) return;
+    if(!confirm(`Delete "${p.name}" from ${brandMeta[pmActiveBrand].name}? Its sizes come off the quote sheet.`)) return;
+    if(fromModal) closePmModal();
     productData[pmActiveBrand].splice(idx, 1);
     // A label you made disappears with its last product (Generic always stays)
     if(isCustomBrand(pmActiveBrand) && pmActiveBrand !== GENERIC_KEY && !productData[pmActiveBrand].length){
@@ -2966,9 +2992,17 @@ function savePmProduct(){
         }
         showToast(svgIcons.check, `${name} updated`);
     } else {
-        productData[brand].push(product);
-        showToast(svgIcons.check, `${name} added to ${brandMeta[brand].name}`);
+        const same = productData[brand].find(g => g.name.trim().toLowerCase() === name.toLowerCase());
+        if(same){
+            product.sizes.forEach(sz => { if(!same.sizes.some(x => x.toLowerCase() === sz.toLowerCase())) same.sizes.push(sz); });
+            if(note) same.subheader = note;
+            showToast(svgIcons.check, `Sizes added to ${same.name}`);
+        } else {
+            productData[brand].push(product);
+            showToast(svgIcons.check, `${name} added to ${brandMeta[brand].name}`);
+        }
     }
+    normalizeProducts(productData);
     pmActiveBrand = brand;
     if(currentView === 'quote') activeBrand = brand;
 

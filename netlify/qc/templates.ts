@@ -87,6 +87,8 @@ const BEAN_DEFECTS = [
   "Curvos", "Chuecos / ganchos", "Cicatriz", "Daño gusano", "Sobremaduro", "Tamaños mezclados", "Nido / moho", "Roya",
 ];
 
+/* Chiles and tomatillo use the Ejotes sheet's eight defects (Alberto, 12/8)
+   until HM has a sheet of their own. Old lists kept below, unused. */
 /* Mr. Produce chiles share one list; the sheet title and sizes differ. */
 const CHILE_DEFECTS = [
   "Cicatriz", "Quemada sol", "Daño mecánico", "Magullado", "Deforme / torcido", "Choro / arrugas",
@@ -145,17 +147,17 @@ export const TEMPLATES: Template[] = [
 
   // ── Mr. Produce ──
   { id: "jalapeno", name: "Jalapeño", sheetTitle: "Chile jalapeño", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["XL"]), defects: CHILE_DEFECTS, draft: true },
+    sizes: sizes(["XL"]), defects: BEAN_DEFECTS },
   { id: "anaheim", name: "Anaheim", sheetTitle: "Chile anaheim", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["Standard"]), defects: CHILE_DEFECTS, draft: true },
+    sizes: sizes(["Standard"]), defects: BEAN_DEFECTS },
   { id: "poblano", name: "Poblano", sheetTitle: "Chile poblano", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["Standard"]), defects: CHILE_DEFECTS, draft: true },
+    sizes: sizes(["Standard"]), defects: BEAN_DEFECTS },
   { id: "serrano", name: "Serrano", sheetTitle: "Chile serrano", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["XL"]), defects: CHILE_DEFECTS, draft: true },
+    sizes: sizes(["XL"]), defects: BEAN_DEFECTS },
   { id: "caribe", name: "Caribe", sheetTitle: "Chile caribe", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["Standard"]), defects: CHILE_DEFECTS, draft: true },
+    sizes: sizes(["Standard"]), defects: BEAN_DEFECTS },
   { id: "tomatillo", name: "Tomatillo", sheetTitle: "Tomatillo", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["Husk", "Peeled"]), defects: TOMATILLO_DEFECTS, draft: true },
+    sizes: sizes(["Husk", "Peeled"]), defects: BEAN_DEFECTS },
 ];
 
 export const TEMPLATE_GROUPS = ["SPV & Paris", "The Wolf", "Mr. Produce"] as const;

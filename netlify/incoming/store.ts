@@ -185,6 +185,37 @@ export async function intake(input: { source: "email" | "upload"; from: string; 
   return m;
 }
 
+/* ---------- the SPV portal's demo button ----------
+   The day's sample manifests are kept privately (live: the hm-manifests
+   bucket, folder demo/; this computer: demo/spv-run/). One click uploads
+   each as its own manifest from the grower's account, so each also gets
+   its copy email (double record). TXT first. */
+async function demoFiles(): Promise<IncomingFile[]> {
+  let names: string[];
+  if (CLOUD) {
+    const { data, error } = await sb().storage.from(BUCKET).list("demo", { limit: 50 });
+    if (error) throw new Error(`Storage: ${error.message}`);
+    names = (data ?? []).filter((o) => o.id && !o.name.startsWith(".")).map((o) => o.name);
+  } else {
+    names = (await fs.readdir(path.join(process.cwd(), "demo", "spv-run")).catch(() => [] as string[])).filter((n) => !n.startsWith("."));
+  }
+  names.sort((a, b) => Number(/\.txt$/i.test(b)) - Number(/\.txt$/i.test(a)) || a.localeCompare(b));
+  return Promise.all(names.map(async (name) => ({
+    name, type: guessType(name, ""),
+    data: CLOUD ? await getFile("demo", name) : await fs.readFile(path.join(process.cwd(), "demo", "spv-run", name)),
+  })));
+}
+export async function runGrowerDemo(growerId: string): Promise<{ count: number } | { error: string }> {
+  const g = growerById(growerId);
+  if (!g) return { error: "Unknown grower." };
+  const files = await demoFiles();
+  if (!files.length) return { error: "No hay manifiestos de demostración cargados." };
+  for (const f of files) {
+    await intake({ source: "upload", from: g.emails[0] ?? g.name, grower: g.name, growerId: g.id, subject: `Manifiesto ${f.name.replace(/\.[^.]+$/, "")}`, message: "", files: [f] });
+  }
+  return { count: files.length };
+}
+
 /* ---------- reading ---------- */
 
 async function readRecord(id: string) {

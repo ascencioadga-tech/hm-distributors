@@ -1,7 +1,7 @@
 // The workspace API, shared by the local dev routes (app/api/**/route.dev.ts)
 // and the live Netlify function (netlify/functions/ws-api.mts). Relative imports
 // only, so it can be copied into the HM site's netlify/ folder as is.
-import { approve, arrive, createSale, dbVersion, decideDraft, fileFor, findTag, intake, listDrafts, markRead, readDb, receive, reject, reopen, reread, saveEdits, setDeal, setSaleStatus, settleLot, type IncomingFile, type ReceiveOp } from "./store";
+import { approve, arrive, createSale, dbVersion, decideDraft, fileFor, findTag, intake, listDrafts, markRead, readDb, receive, reject, reopen, reread, runGrowerDemo, saveEdits, setDeal, setSaleStatus, settleLot, type IncomingFile, type ReceiveOp } from "./store";
 import type { Asker, NoticeTo, Role } from "./types";
 import { fillSale } from "./sale-fill";
 import { handleWorkspaceAsk } from "./solvenza-ws";
@@ -36,6 +36,11 @@ export async function incomingHandler(req: Request) {
     }
     case "version":
       return Response.json({ v: await dbVersion() });
+    case "demo-run": {
+      if (who !== "grower" || growerId !== "spv") return Response.json({ error: "Only SPV's portal runs the demo." }, { status: 403 });
+      const r = await runGrowerDemo(growerId);
+      return Response.json(r, { status: "error" in r ? 400 : 200 });
+    }
     case "arrive":
       if (role !== "bert") return Response.json({ error: "Only Bert marks trucks arrived." }, { status: 403 });
       return Response.json({ manifest: await arrive(id, role, b.undo === true) });

@@ -67,12 +67,17 @@ const BELL_DEFECTS = [
 
 /* Colored bells: the same sheet, with the color check turned around —
    a red/yellow/orange pepper fails for showing green, not for coloring. */
-const COLOR_BELL_DEFECTS = BELL_DEFECTS.map((d) => (d === "Coloreando" ? "Color incompleto / verde" : d));
+const COLOR_BELL_DEFECTS = [
+  ...BELL_DEFECTS.map((d) => (d === "Coloreando" ? "Color incompleto / verde" : d)),
+  "Virosis", "Silvering", // on the red / orange bell tabs of the QC workbook
+];
 
+/* The roma sheets (SPV, Paris, Mr. Produce tabs of HM's QC workbook), every
+   column they use, in the sheet's order. */
 const ROMA_DEFECTS = [
-  "Cicatriz", "Rajadura", "Cara de gato", "Hombro verde / amarillo", "Quemada sol", "Magullado",
-  "Daño mecánico", "Blanda / sobremadura", "Color disparejo", "Deforme", "Daño por insecto",
-  "Picado por tallo", "Pudrición", "Sucio", "Otros defectos",
+  "Cicatriz / skin checks", "Deforme", "Bofo", "Rajadura", "Blando / flojo", "Áreas picadas", "Áreas sumidas",
+  "Magullado", "Choro", "Daño gusano", "Daño mecánico", "Silvering", "Checker board", "Gold fleck",
+  "Quemada sol", "Sucio / pecas", "Pudrición", "Mancha café", "Color anormal", "Tamaño chico",
 ];
 
 const BEAN_DEFECTS = [
@@ -323,6 +328,9 @@ export const DEFECT_EN: Record<string, string> = {
   "Cara de gato": "Catface", "Hombro verde / amarillo": "Green / yellow shoulder", "Color disparejo": "Uneven color",
   "Roya": "Rust", "Flácido / marchito": "Limp / wilted", "Sobremaduro / fibroso": "Overmature / fibrous",
   "Quemado por frío": "Chilling injury",
+  "Cicatriz / skin checks": "Scarring / skin checks", "Bofo": "Puffy / hollow", "Blando / flojo": "Soft",
+  "Áreas sumidas": "Sunken areas", "Choro": "Shrivel", "Checker board": "Checkerboard", "Gold fleck": "Gold fleck",
+  "Sucio / pecas": "Dirty / specks", "Color anormal": "Abnormal color", "Virosis": "Virus",
   "Cáscara rota / abierta": "Torn / open husk", "Cáscara manchada / seca": "Stained / dry husk", "Pegajoso": "Sticky",
 };
 export const defectEn = (name: string) => DEFECT_EN[name] ?? name;

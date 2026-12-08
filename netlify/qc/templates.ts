@@ -80,10 +80,10 @@ const ROMA_DEFECTS = [
   "Quemada sol", "Sucio / pecas", "Pudrición", "Mancha café", "Color anormal", "Tamaño chico",
 ];
 
+/* HM's EJOTES sheet (Nacho Flavor), written in English on the paper:
+   the eight numbered defects, in its order. */
 const BEAN_DEFECTS = [
-  "Cicatriz / manchas", "Roya", "Quebrado", "Torcido / deforme", "Daño por insecto", "Flácido / marchito",
-  "Sobremaduro / fibroso", "Con tallo", "Quemado por frío", "Moho / pudrición", "Sucio / materia extraña",
-  "Otros defectos",
+  "Curves", "Crooks", "Scarring", "Worm damage", "Over mature", "Mix sizing", "Nesting (mold)", "Rust",
 ];
 
 /* Mr. Produce chiles share one list; the sheet title and sizes differ. */
@@ -133,8 +133,8 @@ export const TEMPLATES: Template[] = [
     sizes: BELL_COLOR_SIZES, defects: COLOR_BELL_DEFECTS, draft: true },
 
   // ── The Wolf ──
-  { id: "ejote", name: "Green Beans", sheetTitle: "Ejote", brand: "The Wolf", labels: WOLF,
-    sizes: QUOTE_SQUASH, defects: BEAN_DEFECTS, draft: true },
+  { id: "ejote", name: "Green Beans", sheetTitle: "Ejotes", brand: "The Wolf", labels: [...WOLF, "Nacho Flavor"],
+    sizes: QUOTE_SQUASH, defects: BEAN_DEFECTS },
   { id: "italiana", name: "Italian Squash", sheetTitle: "Italiana", brand: "The Wolf", labels: WOLF,
     sizes: SQUASH_SIZES, defects: SQUASH_DEFECTS },
   { id: "amarilla", name: "Yellow Squash", sheetTitle: "Calabaza amarilla", brand: "The Wolf", labels: WOLF,

@@ -69,21 +69,22 @@ const BELL_DEFECTS = [
    a red/yellow/orange pepper fails for showing green, not for coloring. */
 const COLOR_BELL_DEFECTS = [
   ...BELL_DEFECTS.map((d) => (d === "Coloreando" ? "Color incompleto / verde" : d)),
-  "Virosis", "Silvering", // on the red / orange bell tabs of the QC workbook
+  "Virosis", "Plateado", // on the red / orange bell tabs of the QC workbook
 ];
 
 /* The roma sheets (SPV, Paris, Mr. Produce tabs of HM's QC workbook), every
    column they use, in the sheet's order. */
 const ROMA_DEFECTS = [
-  "Cicatriz / skin checks", "Deforme", "Bofo", "Rajadura", "Blando / flojo", "Áreas picadas", "Áreas sumidas",
-  "Magullado", "Choro", "Daño gusano", "Daño mecánico", "Silvering", "Checker board", "Gold fleck",
+  "Cicatriz / piel rajada", "Deforme", "Bofo", "Rajadura", "Blando / flojo", "Áreas picadas", "Áreas sumidas",
+  "Magullado", "Choro", "Daño gusano", "Daño mecánico", "Plateado", "Tablero", "Punteado dorado",
   "Quemada sol", "Sucio / pecas", "Pudrición", "Mancha café", "Color anormal", "Tamaño chico",
 ];
 
-/* HM's EJOTES sheet (Nacho Flavor), written in English on the paper:
-   the eight numbered defects, in its order. */
+/* HM's EJOTES sheet (Nacho Flavor): the eight numbered defects, in its order.
+   The paper is in English; the app shows Spanish and the report uses the
+   paper's English words (DEFECT_EN). */
 const BEAN_DEFECTS = [
-  "Curves", "Crooks", "Scarring", "Worm damage", "Over mature", "Mix sizing", "Nesting (mold)", "Rust",
+  "Curvos", "Chuecos / ganchos", "Cicatriz", "Daño gusano", "Sobremaduro", "Tamaños mezclados", "Nido / moho", "Roya",
 ];
 
 /* Mr. Produce chiles share one list; the sheet title and sizes differ. */
@@ -322,15 +323,17 @@ export const DEFECT_EN: Record<string, string> = {
   "Podrida": "Decay", "Pudrición": "Decay", "Moho / pudrición": "Mold / decay",
   "Quemada sol": "Sunburn", "Choro / arrugas": "Wrinkling / shrivel", "Boleado / negro": "Blackened (shoe polish)",
   "Coloreando": "Turning color", "Coloreando (rojo)": "Turning red", "Color incompleto / verde": "Incomplete color / green",
-  "Silvering": "Silvering", "Tierno o pared delgada": "Tender / thin wall", "Rajadura": "Cracking", "Bicolor": "Two-tone color",
+  "Plateado": "Silvering", "Tierno o pared delgada": "Tender / thin wall", "Rajadura": "Cracking", "Bicolor": "Two-tone color",
   "Bofa": "Pithy / spongy", "Mancha café": "Brown spots", "Cáliz manchado": "Stained calyx", "Raspones": "Scrapes",
   "Sin etiqueta": "Missing label", "Sazona": "Overmature",
   "Cara de gato": "Catface", "Hombro verde / amarillo": "Green / yellow shoulder", "Color disparejo": "Uneven color",
   "Roya": "Rust", "Flácido / marchito": "Limp / wilted", "Sobremaduro / fibroso": "Overmature / fibrous",
   "Quemado por frío": "Chilling injury",
-  "Cicatriz / skin checks": "Scarring / skin checks", "Bofo": "Puffy / hollow", "Blando / flojo": "Soft",
-  "Áreas sumidas": "Sunken areas", "Choro": "Shrivel", "Checker board": "Checkerboard", "Gold fleck": "Gold fleck",
+  "Cicatriz / piel rajada": "Scarring / skin checks", "Bofo": "Puffy / hollow", "Blando / flojo": "Soft",
+  "Áreas sumidas": "Sunken areas", "Choro": "Shrivel", "Tablero": "Checkerboard", "Punteado dorado": "Gold fleck",
   "Sucio / pecas": "Dirty / specks", "Color anormal": "Abnormal color", "Virosis": "Virus",
+  "Curvos": "Curves", "Chuecos / ganchos": "Crooks", "Sobremaduro": "Over mature", "Tamaños mezclados": "Mix sizing",
+  "Nido / moho": "Nesting (mold)",
   "Cáscara rota / abierta": "Torn / open husk", "Cáscara manchada / seca": "Stained / dry husk", "Pegajoso": "Sticky",
 };
 export const defectEn = (name: string) => DEFECT_EN[name] ?? name;

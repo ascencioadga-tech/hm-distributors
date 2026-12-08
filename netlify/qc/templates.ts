@@ -58,11 +58,11 @@ const SQUASH_DEFECTS = [
   "Tallo podrido", "Tallo con peluza", "Podrida",
 ];
 
-/* The chile bola sheet (green bells), as printed. */
+/* The chile bola sheet (green bells), as printed: all 17, in the sheet's order. */
 const BELL_DEFECTS = [
   "Cicatriz", "Deformes y picudos", "Tallo mojado", "Magullado", "Áreas picadas", "Quemada sol",
-  "Choro / arrugas", "Daño por insecto", "Daño gusano", "Daño mecánico", "Boleado / negro", "Coloreando",
-  "Silvering", "Sucio x agua / fumagina", "Pudrición", "Tierno o pared delgada", "Quebrado", "Rajadura", "Bicolor",
+  "Choro / arrugas", "Daño gusano", "Daño mecánico", "Boleado / negro", "Coloreando",
+  "Sucio x agua / fumagina", "Pudrición", "Tierno o pared delgada", "Quebrado", "Rajadura", "Bicolor",
 ];
 
 /* Colored bells: the same sheet, with the color check turned around —

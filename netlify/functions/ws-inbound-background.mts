@@ -7,6 +7,7 @@
 // Env: RESEND_API_KEY, RESEND_WEBHOOK_SECRET (whsec_…), plus what ws-api needs.
 import { createHmac, timingSafeEqual } from "crypto";
 import { flush, intake, type IncomingFile } from "../incoming/store";
+import { COPY_TAG } from "../incoming/staff-email";
 
 const RESEND = "https://api.resend.com";
 
@@ -37,7 +38,9 @@ export default async (req: Request) => {
   const ev = JSON.parse(body) as { type?: string; data?: { email_id?: string; from?: string; subject?: string } };
   if (ev.type !== "email.received" || !ev.data?.email_id) return;
   const id = ev.data.email_id;
+  if ((ev.data.subject ?? "").includes(COPY_TAG)) { console.log(`[inbound] ${id}: our own upload copy, skipped`); return; }
   const email = await api(`/emails/receiving/${id}`) as { from?: string; subject?: string; text?: string; html?: string };
+  if ((email.subject ?? "").includes(COPY_TAG)) return;
   const list = await api(`/emails/receiving/${id}/attachments`) as { data?: { filename?: string; content_type?: string; download_url?: string }[] };
   const files: IncomingFile[] = [];
   for (const a of list.data ?? []) {

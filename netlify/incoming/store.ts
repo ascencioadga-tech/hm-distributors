@@ -15,7 +15,7 @@ import { GROWERS, completeLoads, growerById, growerLots, normalizeSpelling, pric
 import { looksLikeManifestTxt, parseManifestTxt } from "./parse-txt";
 import { readManifestDocument } from "./parse-pdf";
 import { sendConfirmation } from "./confirm";
-import { sendStaffEmail } from "./staff-email";
+import { emailUploadCopy, sendStaffEmail } from "./staff-email";
 
 const ROOT = path.join(process.cwd(), "data", "incoming");
 const DB = path.join(ROOT, "db.json");
@@ -178,6 +178,10 @@ export async function intake(input: { source: "email" | "upload"; from: string; 
   };
   await update((db) => { db.manifests.unshift(m); });
   later(readRecord(id)); // read in the background; the board shows "Reading…" meanwhile
+  if (input.source === "upload") later((async () => { // double record: the upload also goes by email
+    const what = await emailUploadCopy(m, input.files);
+    await update((db) => { db.manifests.find((x) => x.id === id)?.history.push({ at: now(), who: "HM", what }); });
+  })());
   return m;
 }
 

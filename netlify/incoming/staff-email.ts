@@ -85,3 +85,40 @@ export async function sendStaffEmail(to: Role, m: Manifest): Promise<StaffEmail>
     return { ...e, at, sent: false, note: "Couldn't send (no connection)" };
   }
 }
+
+/* ---------- double record: a portal upload is also emailed ----------
+   When a grower uploads in the portal, the same files go by email
+   to the manifest inbox (INCOMING_COPY_TO, default
+   manifiestos@hmdistributors.com), so there's a copy outside the app.
+   The subject starts with COPY_TAG; the inbound webhook skips those,
+   so the copy is never read in a second time. */
+export const COPY_TAG = "[Copia de plataforma]";
+export async function emailUploadCopy(m: Manifest, files: { name: string; type: string; data: Buffer }[]): Promise<string> {
+  const to = process.env.INCOMING_COPY_TO || "manifiestos@hmdistributors.com";
+  const on = process.env.INCOMING_SEND_EMAILS === "1" && process.env.RESEND_API_KEY && process.env.INCOMING_FROM;
+  if (!on) return `Copy for ${to} ready — not sent on this computer`;
+  const names = files.map((f) => f.name).join(", ");
+  const subject = `${COPY_TAG} Manifiesto · ${m.grower || m.from || "Productor"} · ${names}`.slice(0, 200);
+  const when = new Date(m.createdAt).toLocaleString("es-MX", { timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short" });
+  const text = [
+    `${m.grower || "Un productor"} subió este manifiesto en el portal de HM el ${when}.`,
+    m.subject ? `Asunto: ${m.subject}` : "", m.message ? `Mensaje: ${m.message}` : "",
+    `Archivos: ${names}`, "", `${BASE}/workspace/manifests/?id=${m.id}`, "",
+    "Copia automática para el registro. No hace falta responder.",
+  ].filter((l, i, a) => l || a[i - 1]).join("\n");
+  const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.55;color:#1a1f36">${esc(text).replace(/\n/g, "<br>")}</div>`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.INCOMING_FROM, to: [to], subject, text, html,
+        headers: { "X-HM-Upload-Copy": m.id },
+        attachments: files.map((f) => ({ filename: f.name, content: f.data.toString("base64") })),
+      }),
+    });
+    return r.ok ? `Copy emailed to ${to}` : `Copy to ${to} couldn't be sent (${r.status})`;
+  } catch {
+    return `Copy to ${to} couldn't be sent (no connection)`;
+  }
+}

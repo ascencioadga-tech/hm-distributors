@@ -11,6 +11,7 @@ import { flush } from "../incoming/store";
 import { GROWERS } from "../incoming/types";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://ubdvcjrrbvyibrnvsswo.supabase.co";
+const PUBLIC_KEY = "sb_publishable_8QQJe8SM62Tc-9TKFCqOGg_TCa72cvE"; // public by design (same as login.html)
 const DOMAIN = "users.hmdistributors.com";
 
 type Who = { role: "rene" | "bert" | "warehouse" | "grower"; growerId?: string; name: string };
@@ -33,7 +34,9 @@ export default async (req: Request, context: Context) => {
   if (req.method !== "POST") return json(405, { error: "POST only" });
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return json(401, { error: "Please sign in again." });
-  const anon = createClient(SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY ?? "", { auth: { persistSession: false } });
+  for (const k of ["SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY"]) if (!process.env[k]) return json(500, { error: `The server is missing ${k}.` });
+  // checking the session needs only the public key
+  const anon = createClient(SUPABASE_URL, PUBLIC_KEY, { auth: { persistSession: false } });
   const { data, error } = await anon.auth.getUser(token);
   if (error || !data.user?.email) return json(401, { error: "Please sign in again." });
   const who = accountFor(data.user.email);

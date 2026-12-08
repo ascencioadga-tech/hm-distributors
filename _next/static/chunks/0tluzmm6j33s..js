@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,16606,(e,t,r)=>{t.exports=e.r(71261)},70105,e=>{"use strict";var t=e.i(87022),r=e.i(16606);e.s(["default",0,function(){let e=(0,r.useRouter)();return(0,t.useEffect)(()=>{e.replace("/workspace/")},[e]),null}])}]);

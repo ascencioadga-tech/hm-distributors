@@ -162,7 +162,13 @@ const BASE_TEMPLATES: Template[] = [
 
 /* Inspectors' full names for reports (sign-ins carry only a first name). */
 const FULL_NAMES: Record<string, string> = { cesar: "Cesar Soto", cesars: "Cesar Soto" };
-export const inspectorName = (n: string | undefined | null) => (n ? FULL_NAMES[n.trim().toLowerCase()] ?? n : "");
+// The shared quality-control sign-in is Cesar's (Alberto, 12/9).
+const isQcAccount = (k: string) => /^(quality[\s._-]*control|quality|qc|hmdist|qc team)$/.test(k);
+export const inspectorName = (n: string | undefined | null) => {
+  if (!n) return "";
+  const k = n.trim().toLowerCase();
+  return FULL_NAMES[k] ?? (isQcAccount(k) ? "Cesar Soto" : n);
+};
 
 /* Every product can flag size problems (Alberto, 12/9): too small, too big, mixed. */
 const SIZE_DEFECTS = ["Tamaño chico", "Tamaño grande", "Tamaños mezclados"];

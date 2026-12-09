@@ -26,47 +26,127 @@ function refOf(m: Manifest) {
 }
 const shipOf = (m: Manifest) => m.loads.map((l) => l.shipDate).filter(Boolean).sort()[0] ?? "";
 
-function frame(title: string, intro: string, rows: string, button: { href: string; label: string }) {
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f5f6f6;font-family:Helvetica,Arial,sans-serif;color:#23201c">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fdfcfb;border:1px solid #ddd9d3;border-radius:14px">
-<tr><td style="padding:22px 26px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6d6659">HM Distributors · Incoming</td></tr>
-<tr><td style="padding:0 26px;font-family:Georgia,serif;font-size:24px;line-height:30px;color:#23201c">${esc(title)}</td></tr>
-<tr><td style="padding:10px 26px 4px;font-size:14px;line-height:21px;color:#5c5953">${intro}</td></tr>
-<tr><td style="padding:12px 26px">${rows}</td></tr>
-<tr><td style="padding:6px 26px 26px"><a href="${button.href}" style="display:inline-block;background:#0e6b2e;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:999px">${esc(button.label)}</a></td></tr>
-</table>
-<p style="max-width:560px;margin:14px auto 0;font-size:12px;color:#6d6659;text-align:center">HM Distributors Inc. · Rio Rico, Arizona</p>
-</body></html>`;
+/* ---------- look ----------
+   One calm card: who it's from, three big numbers, then one small
+   table per product (sizes down, labels across), one button. */
+const INK = "#1f2421", SOFT = "#6b6f6a", LINE = "#e7e5e0", GREEN = "#0e6b2e", PAPER = "#ffffff", BG = "#f3f2ee";
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const SERIF = "Georgia,'Times New Roman',serif";
+
+const PRODUCT_EN: Record<string, string> = { "chile bell": "Bell peppers", "bell pepper": "Bell peppers", berenjena: "Eggplant", eggplant: "Eggplant", pepino: "Cucumbers", calabaza: "Squash", tomate: "Tomatoes", "tomate roma": "Roma tomatoes", ejote: "Green beans", jalapeno: "Jalapeños", "jalapeño": "Jalapeños" };
+const productName = (p: string) => PRODUCT_EN[p.trim().toLowerCase()] ?? p;
+const SIZE_UP = ["xsml", "sml", "small", "s", "med", "medium", "m", "lar", "lge", "large", "l", "exl", "xl", "xlge", "xxl", "jbo", "jumbo"];
+const sizeKey = (s: string) => { const i = SIZE_UP.indexOf(s.toLowerCase()); if (i >= 0) return i; const n = parseInt(s, 10); return Number.isFinite(n) ? 100 + n : 500; };
+const SIZE_EN: Record<string, string> = { sml: "Small", med: "Medium", lar: "Large", lge: "Large", exl: "Extra large", xl: "Extra large", jbo: "Jumbo" };
+const sizeName = (s: string) => SIZE_EN[s.toLowerCase()] ?? s;
+const n = (x: number) => x.toLocaleString("en-US");
+const plural = (x: number, one: string, many: string) => `${n(x)} ${x === 1 ? one : many}`;
+
+function stats(m: Manifest) {
+  const t = totals(m);
+  const cell = (v: string, k: string, last = false) => `<td width="33%" style="padding:14px 0 14px ${last ? "0" : "0"};text-align:center;${last ? "" : `border-right:1px solid ${LINE};`}">
+<div style="font-family:${SERIF};font-size:26px;line-height:30px;color:${INK}">${v}</div>
+<div style="font-family:${FONT};font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${SOFT};padding-top:2px">${k}</div></td>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINE};border-radius:12px;border-collapse:separate">
+<tr>${cell(n(t.boxes), "Boxes")}${cell(n(t.pallets), "Pallets")}${cell(n(t.trucks), t.trucks === 1 ? "Truck" : "Trucks", true)}</tr></table>`;
 }
 
-function productTable(m: Manifest) {
-  const rows = productTotals(m).map((r) => `<tr>
-<td style="padding:7px 0;border-bottom:1px solid #eceae6;font-size:13.5px">${esc([r.product, r.size].filter(Boolean).join(" · "))}<div style="font-size:12px;color:#6d6659">${esc([r.pack, r.label].filter(Boolean).join(" · "))}</div></td>
-<td style="padding:7px 0;border-bottom:1px solid #eceae6;font-size:13.5px;text-align:right;white-space:nowrap"><b>${r.boxes.toLocaleString()}</b> boxes${r.pallets ? `<div style="font-size:12px;color:#6d6659">${r.pallets} pallets</div>` : ""}</td></tr>`).join("");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>`;
+/** One block per product: sizes down the side, labels across the top. */
+function productBlocks(m: Manifest) {
+  const rows = productTotals(m);
+  const byProduct = new Map<string, typeof rows>();
+  for (const r of rows) { const k = productName(r.product || "Product"); byProduct.set(k, [...(byProduct.get(k) ?? []), r]); }
+  const blocks = [...byProduct.entries()]
+    .sort((a, b) => b[1].reduce((s, r) => s + r.boxes, 0) - a[1].reduce((s, r) => s + r.boxes, 0))
+    .map(([name, list]) => {
+      const labels = [...new Set(list.map((r) => r.label || "—"))].sort((a, b) => list.filter((r) => (r.label || "—") === b).reduce((s, r) => s + r.boxes, 0) - list.filter((r) => (r.label || "—") === a).reduce((s, r) => s + r.boxes, 0));
+      const sizes = [...new Set(list.map((r) => r.size || "—"))].sort((a, b) => sizeKey(a) - sizeKey(b));
+      const packs = [...new Set(list.map((r) => r.pack).filter(Boolean))];
+      const total = list.reduce((s, r) => s + r.boxes, 0);
+      const pallets = list.reduce((s, r) => s + (r.pallets ?? 0), 0);
+      const cellOf = (size: string, label: string) => list.filter((r) => (r.size || "—") === size && (r.label || "—") === label).reduce((s, r) => s + r.boxes, 0);
+      const cols = labels.length + (labels.length > 1 ? 1 : 0);
+      const w = Math.floor(64 / Math.max(cols, 1));
+      const th = (t: string, right = true) => `<td width="${right ? w : 36}%" style="padding:8px 0;font-family:${FONT};font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${SOFT};border-bottom:1px solid ${LINE};${right ? "text-align:right;" : ""}">${esc(t)}</td>`;
+      const td = (t: string, opts: { right?: boolean; bold?: boolean; soft?: boolean } = {}) => `<td style="padding:9px 0;font-family:${FONT};font-size:14px;border-bottom:1px solid ${LINE};${opts.right ? "text-align:right;" : ""}${opts.bold ? "font-weight:600;" : ""}color:${opts.soft ? "#b4b6b1" : INK}">${t}</td>`;
+      const head = `<tr>${th("Size", false)}${labels.map((l) => th(l)).join("")}${labels.length > 1 ? th("Total") : ""}</tr>`;
+      const body = sizes.map((sz) => {
+        const vals = labels.map((l) => cellOf(sz, l));
+        const sum = vals.reduce((a, b) => a + b, 0);
+        return `<tr>${td(esc(sizeName(sz)))}${vals.map((v) => td(v ? n(v) : "–", { right: true, soft: !v })).join("")}${labels.length > 1 ? td(n(sum), { right: true, bold: true }) : ""}</tr>`;
+      }).join("");
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px">
+<tr><td style="font-family:${SERIF};font-size:19px;color:${INK}">${esc(name)}</td>
+<td style="text-align:right;font-family:${FONT};font-size:13px;color:${SOFT};white-space:nowrap"><b style="color:${INK}">${n(total)}</b> boxes${pallets ? ` · ${plural(pallets, "pallet", "pallets")}` : ""}</td></tr>
+${packs.length ? `<tr><td colspan="2" style="font-family:${FONT};font-size:12.5px;color:${SOFT};padding-top:2px">${esc(packs.join(", "))} box</td></tr>` : ""}
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${head}${body}</table>`;
+    });
+  return blocks.join("");
+}
+
+function frame(o: { kicker: string; title: string; lead: string; body: string; note: string; button: { href: string; label: string } }) {
+  return `<!doctype html><html><head><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:28px 14px;background:${BG};font-family:${FONT};color:${INK}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;margin:0 auto;background:${PAPER};border:1px solid ${LINE};border-radius:16px">
+<tr><td style="padding:28px 32px 0">
+<div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:${GREEN};font-weight:600">${esc(o.kicker)}</div>
+<div style="font-family:${SERIF};font-size:28px;line-height:34px;color:${INK};padding-top:8px">${esc(o.title)}</div>
+<div style="font-size:15px;line-height:23px;color:${SOFT};padding-top:8px">${o.lead}</div>
+</td></tr>
+<tr><td style="padding:22px 32px 4px">${o.body}</td></tr>
+<tr><td style="padding:26px 32px 8px">
+<a href="${o.button.href}" style="display:inline-block;background:${GREEN};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 26px;border-radius:999px">${esc(o.button.label)}</a>
+</td></tr>
+<tr><td style="padding:6px 32px 30px;font-size:13px;line-height:20px;color:${SOFT}">${o.note}</td></tr>
+</table>
+<p style="max-width:580px;margin:16px auto 0;font-size:12px;color:${SOFT};text-align:center">HM Distributors Inc. · Rio Rico, Arizona</p>
+</body></html>`;
 }
 
 export function buildStaffEmail(to: Role, m: Manifest): Omit<StaffEmail, "at" | "sent" | "note"> {
   const t = totals(m);
   const ref = refOf(m);
   const ship = shipOf(m);
-  const facts = [`${t.boxes.toLocaleString()} boxes`, `${t.pallets} pallets`, t.trucks > 1 ? `${t.trucks} trucks` : "", ref ? `manifest ${ref}` : "", ship ? `shipped ${fmtDate(ship)}` : ""].filter(Boolean).join(" · ");
-  const via = m.source === "email" ? `emailed to manifiestos@hmdistributors.com${m.from ? ` by ${m.from}` : ""}` : "uploaded on the grower link";
+  const grower = m.grower || "a grower";
+  const how = m.source === "email" ? `by email${m.from ? ` from ${esc(m.from)}` : ""}` : "through the grower portal";
+  const shipped = [t.trucks ? plural(t.trucks, "truck", "trucks") : "", ship ? `shipped ${fmtDate(ship)}` : "", ref ? `manifest ${esc(ref)}` : ""].filter(Boolean).join(" · ");
+  const lines = productTotals(m).map((r) => `• ${[productName(r.product), sizeName(r.size), r.label].filter(Boolean).join(" · ")}: ${n(r.boxes)} boxes`);
+  const facts = `${n(t.boxes)} boxes · ${plural(t.pallets, "pallet", "pallets")}${shipped ? ` · ${shipped}` : ""}`;
   if (to === "rene") {
     const failed = m.status === "failed";
-    const subject = failed ? `Manifest from ${m.grower} needs a look` : `New manifest to approve · ${m.grower}${ref ? ` · ${ref}` : ""}`;
-    const intro = failed
-      ? `A manifest was ${esc(via)}, but it couldn't be read automatically. Open it to enter it by hand.`
-      : `A manifest was ${esc(via)} and has been read. Check it against the document and approve it.<br><b style="color:#23201c">${esc(facts)}</b>`;
-    const html = frame(m.grower || "New manifest", intro, failed ? "" : productTable(m), { href: `${BASE}/workspace/manifests/?id=${m.id}`, label: "Open to approve" });
-    const text = [subject, "", failed ? "It couldn't be read automatically." : facts, "", ...productTotals(m).map((r) => `• ${[r.product, r.size, r.label].filter(Boolean).join(" · ")}: ${r.boxes.toLocaleString()} boxes`), "", `${BASE}/workspace/manifests/?id=${m.id}`].join("\n");
-    return { to: ROLE_EMAIL.rene, subject, html, text };
+    const href = `${BASE}/workspace/manifests/?id=${m.id}`;
+    if (failed) {
+      const subject = `Manifest from ${grower} needs a look`;
+      const html = frame({
+        kicker: "Needs a look", title: `${grower} sent a manifest`,
+        lead: `It came in ${how}, but we couldn't read it on our own, maybe a blurry photo or an unusual file.`,
+        body: `<div style="background:#faf6ec;border:1px solid #efe4c8;border-radius:12px;padding:16px 18px;font-size:14px;line-height:21px;color:${INK}">Open it, look at the document, and type in the trucks and boxes by hand. It only takes a minute.</div>`,
+        note: "Nothing goes into Incoming until you approve it.",
+        button: { href, label: "Open the manifest" },
+      });
+      return { to: ROLE_EMAIL.rene, subject, html, text: [subject, "", `It came in ${how.replace(/<[^>]+>/g, "")}, but it couldn't be read automatically. Open it and enter it by hand.`, "", href].join("\n") };
+    }
+    const subject = `New manifest to approve · ${grower}${ref ? ` · ${ref}` : ""}`;
+    const html = frame({
+      kicker: "New manifest · Ready to approve", title: grower,
+      lead: `${shipped ? `${shipped}.<br>` : ""}Arrived ${how}. Here's what it says is coming:`,
+      body: stats(m) + productBlocks(m),
+      note: "Check these numbers against the document, then approve. Bert is told as soon as you do.",
+      button: { href, label: "Review and approve" },
+    });
+    return { to: ROLE_EMAIL.rene, subject, html, text: [subject, "", facts, "", ...lines, "", "Check it against the document, then approve:", href].join("\n") };
   }
-  const subject = `Incoming update · ${m.grower} · ${t.boxes.toLocaleString()} boxes`;
-  const intro = `René approved this manifest. It's now in Incoming.<br><b style="color:#23201c">${esc(facts)}</b>`;
-  const html = frame(`Incoming: ${m.grower}`, intro, productTable(m), { href: `${BASE}/workspace/inventory/`, label: "See inventory" });
-  const text = [subject, "", "René approved this manifest. It's now in Incoming.", facts, "", ...productTotals(m).map((r) => `• ${[r.product, r.size, r.label].filter(Boolean).join(" · ")}: ${r.boxes.toLocaleString()} boxes`), "", `${BASE}/workspace/inventory/`].join("\n");
-  return { to: ROLE_EMAIL.bert, subject, html, text };
+  const subject = `Incoming update · ${grower} · ${n(t.boxes)} boxes`;
+  const href = `${BASE}/workspace/inventory/`;
+  const html = frame({
+    kicker: "Approved · Now in Incoming", title: grower,
+    lead: `René approved this manifest${shipped ? ` (${shipped})` : ""}. It's on its way:`,
+    body: stats(m) + productBlocks(m),
+    note: "It moves to On hand when the warehouse marks the trucks arrived.",
+    button: { href, label: "See inventory" },
+  });
+  return { to: ROLE_EMAIL.bert, subject, html, text: [subject, "", "René approved this manifest. It's now in Incoming.", facts, "", ...lines, "", href].join("\n") };
 }
 
 export async function sendStaffEmail(to: Role, m: Manifest): Promise<StaffEmail> {

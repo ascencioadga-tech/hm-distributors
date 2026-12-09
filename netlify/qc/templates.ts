@@ -275,21 +275,27 @@ export type Summary = {
   pieces: number;
   defects: number;
   grade: number | null;
-  bySize: { size: string; boxes: number; pieces: number; grade: number | null }[];
+  bySize: { size: string; boxes: number; pieces: number; grade: number | null;
+    /** That size's defects, worst first; pct = share of that size's pieces. */
+    byDefect: { name: string; n: number; pct: number }[] }[];
   byDefect: { name: string; n: number; pct: number }[];
 };
 
 export function summarize(t: Template, boxes: Box[]): Summary {
   let pieces = 0, defects = 0;
-  const sizeMap = new Map<string, { boxes: number; pieces: number; defects: number }>();
+  const sizeMap = new Map<string, { boxes: number; pieces: number; defects: number; defs: Map<string, number> }>();
   const defMap = new Map<string, number>();
   boxes.forEach((b) => {
     const c = boxCount(t, b), d = boxDefects(b);
     if (!c) return;
     pieces += c; defects += d;
-    const s = sizeMap.get(b.size) ?? { boxes: 0, pieces: 0, defects: 0 };
+    const s = sizeMap.get(b.size) ?? { boxes: 0, pieces: 0, defects: 0, defs: new Map<string, number>() };
     s.boxes++; s.pieces += c; s.defects += d; sizeMap.set(b.size, s);
-    Object.entries(b.defects).forEach(([k, n]) => n && defMap.set(k, (defMap.get(k) ?? 0) + n));
+    Object.entries(b.defects).forEach(([k, n]) => {
+      if (!n) return;
+      defMap.set(k, (defMap.get(k) ?? 0) + n);
+      s.defs.set(k, (s.defs.get(k) ?? 0) + n);
+    });
   });
   const order = t.sizes.map((s) => s.code);
   return {
@@ -297,7 +303,10 @@ export function summarize(t: Template, boxes: Box[]): Summary {
     grade: pieces ? Math.max(0, (pieces - defects) / pieces) : null,
     bySize: [...sizeMap.entries()]
       .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
-      .map(([size, s]) => ({ size, boxes: s.boxes, pieces: s.pieces, grade: s.pieces ? Math.max(0, (s.pieces - s.defects) / s.pieces) : null })),
+      .map(([size, s]) => ({
+        size, boxes: s.boxes, pieces: s.pieces, grade: s.pieces ? Math.max(0, (s.pieces - s.defects) / s.pieces) : null,
+        byDefect: [...s.defs.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n, pct: s.pieces ? n / s.pieces : 0 })),
+      })),
     byDefect: [...defMap.entries()]
       .sort((a, b) => b[1] - a[1])
       .map(([name, n]) => ({ name, n, pct: pieces ? n / pieces : 0 })),

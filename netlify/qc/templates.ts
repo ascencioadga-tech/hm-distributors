@@ -344,9 +344,9 @@ export const DEFECT_EN: Record<string, string> = {
   "Tallo podrido": "Stem rot", "Tallo con peluza": "Mold on stem", "Tallo mojado": "Wet stem",
   "Tallo dañado / sin tallo": "Damaged / missing stem", "Con tallo": "Stems attached",
   "Podrida": "Decay", "Pudrición": "Decay", "Moho / pudrición": "Mold / decay",
-  "Quemada sol": "Sunburn", "Choro / arrugas": "Wrinkling / shrivel", "Boleado / negro": "Blackened (shoe polish)",
+  "Quemada sol": "Sunburn", "Choro / arrugas": "Wrinkling / shrivel", "Boleado / negro": "Shoe polish",
   "Coloreando": "Turning color", "Coloreando (rojo)": "Turning red", "Color incompleto / verde": "Incomplete color / green",
-  "Plateado": "Silvering", "Tierno o pared delgada": "Tender / thin wall", "Rajadura": "Cracking", "Bicolor": "Two-tone color",
+  "Plateado": "Silvering", "Tierno o pared delgada": "Tender / thin wall", "Rajadura": "Cracking", "Bicolor": "Bi color",
   "Bofa": "Pithy / spongy", "Mancha café": "Brown spots", "Cáliz manchado": "Stained calyx", "Raspones": "Scrapes",
   "Sin etiqueta": "Missing label", "Sazona": "Overmature",
   "Cara de gato": "Catface", "Hombro verde / amarillo": "Green / yellow shoulder", "Color disparejo": "Uneven color",
@@ -360,6 +360,10 @@ export const DEFECT_EN: Record<string, string> = {
   "Cáscara rota / abierta": "Torn / open husk", "Cáscara manchada / seca": "Stained / dry husk", "Pegajoso": "Sticky",
 };
 export const defectEn = (name: string) => DEFECT_EN[name] ?? name;
+/* What the inspectors see in the app: HM's Spanish names, with the two the
+   team says in English/their own way (Alberto, 12/9). */
+const DEFECT_ES: Record<string, string> = { "Boleado / negro": "Shoe polish", "Bicolor": "Bi color" };
+export const defectEs = (name: string) => DEFECT_ES[name] ?? name;
 
 /* Plain-language comments for the customer, written from the inspection —
    the same kind of line a receiver's report carries ("Count 44–60 · Scarred

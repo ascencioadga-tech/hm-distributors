@@ -1,0 +1,14 @@
+{
+  "name": "HM Quality Control",
+  "short_name": "HM QC",
+  "id": "/quality/",
+  "start_url": "/quality/",
+  "scope": "/quality/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/apple-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

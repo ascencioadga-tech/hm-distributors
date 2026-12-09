@@ -160,6 +160,10 @@ const BASE_TEMPLATES: Template[] = [
     sizes: sizes(["Husk", "Peeled"]), defects: BEAN_DEFECTS },
 ];
 
+/* Inspectors' full names for reports (sign-ins carry only a first name). */
+const FULL_NAMES: Record<string, string> = { cesar: "Cesar Soto", cesars: "Cesar Soto" };
+export const inspectorName = (n: string | undefined | null) => (n ? FULL_NAMES[n.trim().toLowerCase()] ?? n : "");
+
 /* Every product can flag size problems (Alberto, 12/9): too small, too big, mixed. */
 const SIZE_DEFECTS = ["Tamaño chico", "Tamaño grande", "Tamaños mezclados"];
 export const TEMPLATES: Template[] = BASE_TEMPLATES.map((t) => ({
@@ -193,6 +197,8 @@ export type Box = {
   weight: number | null;
   defects: Record<string, number>;
   photos: string[];
+  /** Photos taken for a specific defect (defect name → photo links). */
+  defectPhotos?: Record<string, string[]>;
 };
 
 export type PalletTag = { code: string; text: string };

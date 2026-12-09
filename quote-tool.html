@@ -2554,7 +2554,7 @@ function updateEmailSubject(){
 
 // A phone app or tab can stay open for days; when it comes back to the
 // front, save what's typed here and pick up what other devices sent
-const APP_VERSION = '2026-11-20.2';
+const APP_VERSION = '2026-12-09.1';
 let lastCloudLoad = Date.now();
 document.addEventListener('visibilitychange', async () => {
     if(document.visibilityState !== 'visible' || !currentUserId) return;
@@ -2637,6 +2637,19 @@ function buildEmailBody(recipientName, baseUrl){
     h += `<td valign="middle" align="right" style="${F}"><div style="font-size:19.5px;font-weight:bold;color:${INK};">Daily Price Sheet</div><div style="font-size:14px;color:${MUTED};margin-top:3px;">${getDateStr()}</div></td>`;
     h += `</tr></table></td></tr>`;
 
+    // Holiday greeting (Dec 1 – Jan 6 only; switches itself off after Epiphany)
+    const _now = new Date(), _m = _now.getMonth(), _d = _now.getDate();
+    const holiday = (_m === 11) || (_m === 0 && _d <= 6);
+    if(holiday){
+        const SERIF = "font-family:Georgia,'Times New Roman',serif;";
+        const nextYear = _m === 11 ? _now.getFullYear() + 1 : _now.getFullYear();
+        h += `<tr><td align="center" style="padding:24px 33px 4px;"><img src="${img('sprig.png')}" width="200" height="40" alt="" style="display:block;width:200px;height:40px;border:0;" /></td></tr>`;
+        h += `<tr><td align="center" style="padding:10px 33px 0;${F}font-size:10.5px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:${GREEN};">Season&#8217;s Greetings</td></tr>`;
+        h += `<tr><td align="center" style="padding:8px 33px 0;${SERIF}font-size:28px;line-height:34px;font-style:italic;color:${DEEP};">Merry Christmas &amp; a Happy New Year</td></tr>`;
+        h += `<tr><td align="center" style="padding:10px 70px 20px;${F}font-size:14px;line-height:21px;color:${BODY};">Thank you for your trust and your business this season. From all of us at HM Distributors, we wish you and your family a joyful Christmas and a fruitful ${nextYear}.</td></tr>`;
+        h += `<tr><td style="padding:0 33px;"><div style="border-top:1px solid ${LINE};font-size:0;line-height:0;">&nbsp;</div></td></tr>`;
+    }
+
     // Greeting
     h += `<tr><td style="padding:13.5px 33px 6px;${F}font-size:15px;line-height:21px;color:${BODY};">Good morning, <strong style="color:${INK};">${escapeHtml(recipientName)}</strong>. Here are today&#8217;s prices, FOB ${escapeHtml(fob)}. Please call to confirm availability before placing your order.</td></tr>`;
 
@@ -2695,6 +2708,7 @@ function buildEmailBody(recipientName, baseUrl){
     // Disclaimer + footer
     h += `<tr><td style="padding:9px 33px 12px;${F}font-size:10.5px;line-height:15px;color:${MUTED};text-align:center;">All prices are FOB ${escapeHtml(fob)}, informational only and subject to change without notice. Please contact your sales representative to confirm pricing and availability.</td></tr>`;
     h += `<tr><td bgcolor="${SOFT}" style="background-color:${SOFT};border-top:1px solid ${LINE};padding:12px 33px;text-align:center;${F}">`;
+    if(holiday) h += `<div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13px;color:${GREEN};margin-bottom:6px;">Feliz Navidad y Pr&#243;spero A&#241;o Nuevo</div>`;
     h += `<div style="font-size:13.5px;font-weight:bold;color:${DEEP};">HM Distributors Inc.</div>`;
     h += `<div style="font-size:11px;line-height:16.5px;color:${MUTED};margin-top:3px;">4 Avenida Acaponeta &#183; Rio Rico, AZ 85648 &nbsp;&#183;&nbsp; Mailing: P.O. Box 548 &#183; Nogales, AZ 85628-0548<br>(520) 281-9534 &#183; quotes@hmdistributors.com</div>`;
     h += `</td></tr>`;

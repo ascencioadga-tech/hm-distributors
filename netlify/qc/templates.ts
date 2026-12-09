@@ -112,7 +112,7 @@ const BELL_COLOR_SIZES = sizes(["XLGE", "LGE", "MED", "SML"]);
 /* Every product on the Daily Quote Sheet, in the quote sheet's order.
    The four with an HM paper sheet keep that sheet's sizes and columns;
    the rest use the quote sheet's sizes. */
-export const TEMPLATES: Template[] = [
+const BASE_TEMPLATES: Template[] = [
   // ── SPV & Paris ──
   { id: "romas", name: "GH Romas", sheetTitle: "Tomate roma", brand: "SPV & Paris", labels: SPV,
     sizes: sizes(["XXLGE", "XLGE", "LGE", "MED", "SML"]), defects: ROMA_DEFECTS, draft: true },
@@ -159,6 +159,12 @@ export const TEMPLATES: Template[] = [
   { id: "tomatillo", name: "Tomatillo", sheetTitle: "Tomatillo", brand: "Mr. Produce", labels: MR,
     sizes: sizes(["Husk", "Peeled"]), defects: BEAN_DEFECTS },
 ];
+
+/* Every product can flag size problems (Alberto, 12/9): too small, too big, mixed. */
+const SIZE_DEFECTS = ["Tamaño chico", "Tamaño grande", "Tamaños mezclados"];
+export const TEMPLATES: Template[] = BASE_TEMPLATES.map((t) => ({
+  ...t, defects: [...t.defects, ...SIZE_DEFECTS.filter((d) => !t.defects.includes(d))],
+}));
 
 export const TEMPLATE_GROUPS = ["SPV & Paris", "The Wolf", "Mr. Produce"] as const;
 
@@ -328,7 +334,7 @@ export const DEFECT_EN: Record<string, string> = {
   "Blanda y floja": "Soft / flabby", "Blando": "Soft", "Floja": "Soft / loose", "Blanda / sobremadura": "Soft / overripe",
   "Magullado": "Bruising", "Quebradas": "Broken", "Quebrado": "Broken",
   "Daño por gusano": "Worm damage", "Daño gusano": "Worm damage", "Daño por insecto": "Insect damage",
-  "Otros defectos": "Other defects", "Otros / tamaño chico": "Other / undersize", "Tamaño chico": "Undersize",
+  "Otros defectos": "Other defects", "Otros / tamaño chico": "Other / undersize", "Tamaño chico": "Too small", "Tamaño grande": "Too big",
   "Tallo podrido": "Stem rot", "Tallo con peluza": "Mold on stem", "Tallo mojado": "Wet stem",
   "Tallo dañado / sin tallo": "Damaged / missing stem", "Con tallo": "Stems attached",
   "Podrida": "Decay", "Pudrición": "Decay", "Moho / pudrición": "Mold / decay",
@@ -343,7 +349,7 @@ export const DEFECT_EN: Record<string, string> = {
   "Cicatriz / piel rajada": "Scarring / skin checks", "Bofo": "Puffy / hollow", "Blando / flojo": "Soft",
   "Áreas sumidas": "Sunken areas", "Choro": "Shrivel", "Tablero": "Checkerboard", "Punteado dorado": "Gold fleck",
   "Sucio / pecas": "Dirty / specks", "Color anormal": "Abnormal color", "Virosis": "Virus",
-  "Curvos": "Curves", "Chuecos / ganchos": "Crooks", "Sobremaduro": "Over mature", "Tamaños mezclados": "Mix sizing",
+  "Curvos": "Curves", "Chuecos / ganchos": "Crooks", "Sobremaduro": "Over mature", "Tamaños mezclados": "Mixed sizes",
   "Nido / moho": "Nesting (mold)",
   "Cáscara rota / abierta": "Torn / open husk", "Cáscara manchada / seca": "Stained / dry husk", "Pegajoso": "Sticky",
 };

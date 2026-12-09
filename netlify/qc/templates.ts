@@ -197,6 +197,8 @@ export type Box = {
   weight: number | null;
   defects: Record<string, number>;
   photos: string[];
+  /** Photo(s) of the box's pallet tag. */
+  tagPhotos?: string[];
   /** Photos taken for a specific defect (defect name → photo links). */
   defectPhotos?: Record<string, string[]>;
 };

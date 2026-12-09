@@ -14,6 +14,7 @@ import { createClient } from "@supabase/supabase-js";
 const SUPABASE_URL = "https://ubdvcjrrbvyibrnvsswo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8QQJe8SM62Tc-9TKFCqOGg_TCa72cvE";
 
+const QC_COPY = "cesars@hmdistinc.com";
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const MAX_BYTES = 35 * 1024 * 1024; // Resend's cap is 40 MB after base64
 
@@ -64,6 +65,8 @@ export default async (req: Request) => {
       reply_to: "bertm@hmdistinc.com",
       to,
       cc: cc.length ? cc : undefined,
+      // Cesar (HM quality) gets a hidden copy of every report (Alberto, 12/9)
+      bcc: [...to, ...cc].some((e) => e.toLowerCase() === QC_COPY) ? undefined : [QC_COPY],
       subject: body.subject,
       html: body.html,
       attachments: attachments.length ? attachments : undefined,

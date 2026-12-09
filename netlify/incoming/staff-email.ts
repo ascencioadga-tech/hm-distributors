@@ -38,7 +38,7 @@ const productName = (p: string) => PRODUCT_EN[p.trim().toLowerCase()] ?? p;
 const SIZE_UP = ["xsml", "sml", "small", "s", "med", "medium", "m", "lar", "lge", "large", "l", "exl", "xl", "xlge", "xxl", "jbo", "jumbo"];
 const sizeKey = (s: string) => { const i = SIZE_UP.indexOf(s.toLowerCase()); if (i >= 0) return i; const n = parseInt(s, 10); return Number.isFinite(n) ? 100 + n : 500; };
 const SIZE_EN: Record<string, string> = { sml: "Small", med: "Medium", lar: "Large", lge: "Large", exl: "Extra large", xl: "Extra large", jbo: "Jumbo" };
-const sizeName = (s: string) => SIZE_EN[s.toLowerCase()] ?? s;
+const sizeName = (s: string) => SIZE_EN[s.toLowerCase()] ?? (/^[A-Z][A-Z .-]{3,}$/.test(s) ? s.toLowerCase().replace(/(^|[\s-])\w/g, (c) => c.toUpperCase()) : s);
 const n = (x: number) => x.toLocaleString("en-US");
 const plural = (x: number, one: string, many: string) => `${n(x)} ${x === 1 ? one : many}`;
 
@@ -51,38 +51,53 @@ function stats(m: Manifest) {
 <tr>${cell(n(t.boxes), "Boxes")}${cell(n(t.pallets), "Pallets")}${cell(n(t.trucks), t.trucks === 1 ? "Truck" : "Trucks", true)}</tr></table>`;
 }
 
-/** One block per product: sizes down the side, labels across the top. */
+/** Sizes down, labels across: only when some product comes under more than one label. */
 function productBlocks(m: Manifest) {
   const rows = productTotals(m);
   const byProduct = new Map<string, typeof rows>();
   for (const r of rows) { const k = productName(r.product || "Product"); byProduct.set(k, [...(byProduct.get(k) ?? []), r]); }
-  const blocks = [...byProduct.entries()]
-    .sort((a, b) => b[1].reduce((s, r) => s + r.boxes, 0) - a[1].reduce((s, r) => s + r.boxes, 0))
-    .map(([name, list]) => {
-      const labels = [...new Set(list.map((r) => r.label || "—"))].sort((a, b) => list.filter((r) => (r.label || "—") === b).reduce((s, r) => s + r.boxes, 0) - list.filter((r) => (r.label || "—") === a).reduce((s, r) => s + r.boxes, 0));
-      const sizes = [...new Set(list.map((r) => r.size || "—"))].sort((a, b) => sizeKey(a) - sizeKey(b));
+  const groups = [...byProduct.entries()].sort((a, b) => b[1].reduce((s, r) => s + r.boxes, 0) - a[1].reduce((s, r) => s + r.boxes, 0));
+  const th = (t: string, w: number, right = true) => `<td width="${w}%" style="padding:8px 0;font-family:${FONT};font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${SOFT};border-bottom:1px solid ${LINE};${right ? "text-align:right;" : ""}">${esc(t)}</td>`;
+  const td = (t: string, o: { right?: boolean; bold?: boolean; soft?: boolean; serif?: boolean; top?: boolean } = {}) => `<td style="padding:9px 0;font-family:${o.serif ? SERIF : FONT};font-size:${o.serif ? 15.5 : 14}px;border-bottom:1px solid ${LINE};vertical-align:top;${o.right ? "text-align:right;" : ""}${o.bold ? "font-weight:600;" : ""}color:${o.soft ? "#b4b6b1" : INK}">${t}</td>`;
+  const sub = (t: string) => t ? `<div style="font-family:${FONT};font-size:12px;color:${SOFT};padding-top:1px">${esc(t)}</div>` : "";
+  const multiLabel = groups.some(([, list]) => new Set(list.map((r) => r.label || "—")).size > 1);
+
+  if (!multiLabel) {
+    // one simple list: product, size, boxes. A single shared label is said once above it.
+    const allLabels = [...new Set(rows.map((r) => r.label).filter(Boolean))];
+    const labelCol = allLabels.length > 1;
+    const head = `<tr>${th("Product", labelCol ? 38 : 50, false)}${th("Size", labelCol ? 22 : 28, false)}${labelCol ? th("Label", 22, false) : ""}${th("Boxes", labelCol ? 18 : 22)}</tr>`;
+    const body = groups.map(([name, list]) => {
+      const sorted = [...list].sort((a, b) => sizeKey(a.size || "") - sizeKey(b.size || ""));
       const packs = [...new Set(list.map((r) => r.pack).filter(Boolean))];
-      const total = list.reduce((s, r) => s + r.boxes, 0);
-      const pallets = list.reduce((s, r) => s + (r.pallets ?? 0), 0);
-      const cellOf = (size: string, label: string) => list.filter((r) => (r.size || "—") === size && (r.label || "—") === label).reduce((s, r) => s + r.boxes, 0);
-      const cols = labels.length + (labels.length > 1 ? 1 : 0);
-      const w = Math.floor(64 / Math.max(cols, 1));
-      const th = (t: string, right = true) => `<td width="${right ? w : 36}%" style="padding:8px 0;font-family:${FONT};font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${SOFT};border-bottom:1px solid ${LINE};${right ? "text-align:right;" : ""}">${esc(t)}</td>`;
-      const td = (t: string, opts: { right?: boolean; bold?: boolean; soft?: boolean } = {}) => `<td style="padding:9px 0;font-family:${FONT};font-size:14px;border-bottom:1px solid ${LINE};${opts.right ? "text-align:right;" : ""}${opts.bold ? "font-weight:600;" : ""}color:${opts.soft ? "#b4b6b1" : INK}">${t}</td>`;
-      const head = `<tr>${th("Size", false)}${labels.map((l) => th(l)).join("")}${labels.length > 1 ? th("Total") : ""}</tr>`;
-      const body = sizes.map((sz) => {
-        const vals = labels.map((l) => cellOf(sz, l));
-        const sum = vals.reduce((a, b) => a + b, 0);
-        return `<tr>${td(esc(sizeName(sz)))}${vals.map((v) => td(v ? n(v) : "–", { right: true, soft: !v })).join("")}${labels.length > 1 ? td(n(sum), { right: true, bold: true }) : ""}</tr>`;
-      }).join("");
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px">
+      return sorted.map((r, i) => `<tr>${td(i === 0 ? `${esc(name)}${sub(packs.length ? `${packs.join(", ")} box` : "")}` : "", { serif: true })}${td(esc(sizeName(r.size || "—")))}${labelCol ? td(esc(r.label || "—")) : ""}${td(n(r.boxes), { right: true, bold: true })}</tr>`).join("");
+    }).join("");
+    const labelLine = allLabels.length === 1 ? `<div style="font-family:${FONT};font-size:13px;color:${SOFT};margin-top:22px">All under the <b style="color:${INK}">${esc(allLabels[0])}</b> label</div>` : "";
+    return `${labelLine}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:${labelLine ? 8 : 24}px">${head}${body}</table>`;
+  }
+
+  return groups.map(([name, list]) => {
+    const labels = [...new Set(list.map((r) => r.label || "—"))].sort((a, b) => list.filter((r) => (r.label || "—") === b).reduce((s, r) => s + r.boxes, 0) - list.filter((r) => (r.label || "—") === a).reduce((s, r) => s + r.boxes, 0));
+    const sizes = [...new Set(list.map((r) => r.size || "—"))].sort((a, b) => sizeKey(a) - sizeKey(b));
+    const packs = [...new Set(list.map((r) => r.pack).filter(Boolean))];
+    const total = list.reduce((s, r) => s + r.boxes, 0);
+    const pallets = list.reduce((s, r) => s + (r.pallets ?? 0), 0);
+    const cellOf = (size: string, label: string) => list.filter((r) => (r.size || "—") === size && (r.label || "—") === label).reduce((s, r) => s + r.boxes, 0);
+    const cols = labels.length + (labels.length > 1 ? 1 : 0);
+    const w = Math.floor(64 / Math.max(cols, 1));
+    const head = `<tr>${th("Size", 36, false)}${labels.map((l) => th(l, w)).join("")}${labels.length > 1 ? th("Total", w) : ""}</tr>`;
+    const body = sizes.map((sz) => {
+      const vals = labels.map((l) => cellOf(sz, l));
+      const sum = vals.reduce((a, b) => a + b, 0);
+      return `<tr>${td(esc(sizeName(sz)))}${vals.map((v) => td(v ? n(v) : "–", { right: true, soft: !v })).join("")}${labels.length > 1 ? td(n(sum), { right: true, bold: true }) : ""}</tr>`;
+    }).join("");
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px">
 <tr><td style="font-family:${SERIF};font-size:19px;color:${INK}">${esc(name)}</td>
 <td style="text-align:right;font-family:${FONT};font-size:13px;color:${SOFT};white-space:nowrap"><b style="color:${INK}">${n(total)}</b> boxes${pallets ? ` · ${plural(pallets, "pallet", "pallets")}` : ""}</td></tr>
 ${packs.length ? `<tr><td colspan="2" style="font-family:${FONT};font-size:12.5px;color:${SOFT};padding-top:2px">${esc(packs.join(", "))} box</td></tr>` : ""}
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${head}${body}</table>`;
-    });
-  return blocks.join("");
+  }).join("");
 }
 
 function frame(o: { kicker: string; title: string; lead: string; body: string; note: string; button: { href: string; label: string } }) {

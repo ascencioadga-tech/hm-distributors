@@ -242,6 +242,8 @@ export type Inspection = {
      (gets results by packer) and HM's customer (no packer detail). */
   growerName?: string;
   growerEmail?: string;
+  /** Send to the Quality Control group (on unless unticked). */
+  toGroup?: boolean;
   customerName?: string;
   customerEmail?: string;
   ccEmail?: string;
@@ -391,3 +393,21 @@ export function autoComments(t: Template, ins: Inspection): string {
   if (ins.boxes.length) parts.push(`${ins.boxes.length} box${ins.boxes.length === 1 ? "" : "es"} sampled, ${s.pieces} pieces checked`);
   return parts.join(" · ");
 }
+
+/* The Quality Control group: who Cesar's reports go to every time.
+   Addresses from Alberto (12/9). */
+export const QC_GROUP: { name: string; email: string }[] = [
+  { name: "Arturo Paredes", email: "arturopp@agparedes.com.mx" },
+  { name: "Charly Castro", email: "charly.castro@agparedes.com.mx" },
+  { name: "Guillermo Beltrán", email: "guillermoba@agparedes.com.mx" },
+  { name: "Carlos Monzón", email: "carlosmm@agparedes.com.mx" },
+  { name: "Calidad Culiacán", email: "calidad.culiacan@agparedes.com.mx" },
+  { name: "Joey", email: "joeyb@hmdistinc.com" },
+  { name: "Jorge", email: "jorgeo@hmdistinc.com" },
+];
+/** Everyone a report goes to: the group (if ticked) + any other emails typed. */
+export const reportRecipients = (ins: { toGroup?: boolean; growerEmail?: string }) => {
+  const group = ins.toGroup === false ? [] : QC_GROUP.map((p) => p.email);
+  const extra = (ins.growerEmail ?? "").split(/[,;\s]+/).map((e) => e.trim()).filter(Boolean);
+  return [...new Set([...group, ...extra])].join(", ");
+};

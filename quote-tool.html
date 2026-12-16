@@ -380,6 +380,10 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 .qa-x:hover{background:var(--sunken);color:var(--text)}
 .nav-badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .nav-badge[hidden]{display:none}
+.qa-wip{font-size:12.5px;color:var(--brand);font-weight:500;white-space:nowrap}
+.qa-head.empty{justify-content:space-between}
+.qa-head .btn{margin-left:auto}
+.qc-pop.picker .qc-pop-box{width:min(640px,100%);height:min(86vh,860px)}
 .qc-pop{position:fixed;inset:0;z-index:2000;background:rgba(26,31,54,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .18s}
 .qc-pop.show{opacity:1}
 .qc-pop[hidden]{display:none}
@@ -2459,33 +2463,53 @@ function switchView(viewId){
 
 // Quality reports tagged for the next quote (written by /quality/reports/, same site).
 const QC_TAGS_KEY = 'hm-quote-qc-reports';
-function getQcTags(){ try { const v = JSON.parse(localStorage.getItem(QC_TAGS_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.url && /^https:\/\//.test(x.url)) : []; } catch { return []; } }
+function getAllQcTags(){ try { const v = JSON.parse(localStorage.getItem(QC_TAGS_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.id && x.title) : []; } catch { return []; } }
+/** Reports whose PDF is ready (these go in the email). */
+function getQcTags(){ return getAllQcTags().filter(x => !x.pending && x.url && /^https:\/\//.test(x.url)); }
+function pendingQcTags(){ return getAllQcTags().filter(x => x.pending); }
+function openQcPicker(){
+    const pop = document.getElementById('qcPop'), f = document.getElementById('qcPopFrame');
+    f.src = '/quality/reports/?pick=1';
+    pop.classList.add('picker');
+    pop.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => pop.classList.add('show'));
+}
 function setQcTags(list){ try { localStorage.setItem(QC_TAGS_KEY, JSON.stringify(list)); } catch {} onQcTagsChanged(); }
-function removeQcTag(id){ setQcTags(getQcTags().filter(x => x.id !== id)); }
+function removeQcTag(id){ setQcTags(getAllQcTags().filter(x => x.id !== id)); }
 function renderQcAttach(){
     const bar = document.getElementById('qcAttachBar'); if(!bar) return;
-    const list = getQcTags();
+    const list = getAllQcTags();
+    const ready = r => !r.pending && /^https:\/\//.test(r.url || '');
     bar.innerHTML = list.length
-        ? `<div class="qa-head"><b>Quality reports with this quote</b><span>${list.length} PDF${list.length === 1 ? '' : 's'}</span><button class="link-btn" onclick="switchView('qc')">Add more</button></div>` +
-          list.map(r => `<div class="qa-item"><div><b>${escapeHtml(r.title)}</b><span>${escapeHtml(r.sub)}</span></div><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="link-btn">View</a><button class="qa-x" onclick="removeQcTag('${escapeHtml(r.id)}')" aria-label="Remove">&times;</button></div>`).join('')
-        : `<div class="qa-head empty"><span>No quality reports attached.</span><button class="link-btn" onclick="switchView('qc')">Add quality reports</button></div>`;
+        ? `<div class="qa-head"><b>Quality reports with this quote</b><span>${list.length} PDF${list.length === 1 ? '' : 's'}</span><button class="btn btn-secondary btn-sm" onclick="openQcPicker()">+ Add more</button></div>` +
+          list.map(r => `<div class="qa-item"><div><b>${escapeHtml(r.title)}</b><span>${escapeHtml(r.sub)}</span></div>${ready(r) ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="link-btn">View</a>` : `<span class="qa-wip">Preparing PDF…</span>`}<button class="qa-x" onclick="removeQcTag('${escapeHtml(r.id)}')" aria-label="Remove">&times;</button></div>`).join('')
+        : `<div class="qa-head empty"><span>Send quality reports with this quote?</span><button class="btn btn-secondary btn-sm" onclick="openQcPicker()">+ Add quality reports</button></div>`;
     const badge = document.getElementById('qcNavBadge');
     if(badge){ badge.textContent = list.length || ''; badge.hidden = !list.length; }
 }
 function onQcTagsChanged(){ renderQcAttach(); if(currentView === 'email') refreshEmailPreview(); }
 window.addEventListener('storage', e => { if(e.key === QC_TAGS_KEY) onQcTagsChanged(); });
-document.addEventListener('DOMContentLoaded', renderQcAttach);
+// A PDF can only be in the making while the picker is open, so any "pending" left from an earlier visit is stale.
+document.addEventListener('DOMContentLoaded', () => { const all = getAllQcTags(); if(all.some(x => x.pending)) { try { localStorage.setItem(QC_TAGS_KEY, JSON.stringify(all.filter(x => !x.pending))); } catch {} } renderQcAttach(); });
 
 // Quality report pop-up: the reports list (iframe) asks the sheet to open one over the whole screen.
 function openQcReport(id){
     const pop = document.getElementById('qcPop'), f = document.getElementById('qcPopFrame');
+    pop.classList.remove('picker');
     f.src = '/quality/reports/?popup=1&id=' + encodeURIComponent(id);
     pop.hidden = false; document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => pop.classList.add('show'));
 }
 function closeQcReport(){
     const pop = document.getElementById('qcPop');
+    // Picker still making PDFs: let it finish them, then it closes itself.
+    if(pop.classList.contains('picker') && pendingQcTags().length){
+        document.getElementById('qcPopFrame').contentWindow?.postMessage({ type: 'qc-finish' }, location.origin);
+        return;
+    }
     pop.classList.remove('show'); document.body.style.overflow = '';
+    setTimeout(() => pop.classList.remove('picker'), 180);
+    onQcTagsChanged();
     setTimeout(() => { pop.hidden = true; document.getElementById('qcPopFrame').src = 'about:blank'; }, 180);
 }
 window.addEventListener('message', e => {
@@ -2851,6 +2875,7 @@ async function sendEmails(){
     if(selected.length === 0){ showToast(svgIcons.alert,'Please select at least one recipient'); return; }
     const filled = document.querySelectorAll('.price-input.has-value').length;
     if(filled === 0){ showToast(svgIcons.alert,'No prices filled \u2014 go back and add prices first'); return; }
+    if(pendingQcTags().length){ showToast(svgIcons.alert,'A quality report PDF is still being made \u2014 open Add quality reports and wait for it, or remove it.'); return; }
 
     // Generate the fully inlined email HTML
     const htmlBody = generateEmailHTML('Valued Customer');

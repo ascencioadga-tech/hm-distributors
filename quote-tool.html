@@ -367,6 +367,19 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 /* ── History ── */
 .qc-frame{display:block;width:100%;height:calc(100vh - 190px);min-height:520px;border:0;background:transparent}
 @media(max-width:768px){.qc-frame{height:calc(100dvh - 230px);min-height:420px}}
+.qc-attach{border-bottom:1px solid var(--border);padding:12px 18px;display:flex;flex-direction:column;gap:6px}
+.qa-head{display:flex;align-items:center;gap:10px;font-size:13px}
+.qa-head b{color:var(--text)}
+.qa-head span{color:var(--muted)}
+.qa-head .link-btn{margin-left:auto}
+.qa-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--subtle)}
+.qa-item div{flex:1;min-width:0;display:flex;flex-direction:column}
+.qa-item b{font-size:13.5px;color:var(--text)}
+.qa-item span{font-size:12px;color:var(--muted)}
+.qa-x{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:6px}
+.qa-x:hover{background:var(--sunken);color:var(--text)}
+.nav-badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.nav-badge[hidden]{display:none}
 .qc-pop{position:fixed;inset:0;z-index:2000;background:rgba(26,31,54,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .18s}
 .qc-pop.show{opacity:1}
 .qc-pop[hidden]{display:none}
@@ -752,7 +765,7 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
         <div class="sidebar-section">
             <div class="sidebar-label">Quality</div>
             <ul class="sidebar-nav">
-                <li><a onclick="switchView('qc')" data-view="qc"><span class="icon"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg></span>Quality reports</a></li>
+                <li><a onclick="switchView('qc')" data-view="qc"><span class="icon"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg></span>Quality reports<span class="nav-badge" id="qcNavBadge" hidden></span></a></li>
             </ul>
         </div>
         <div class="sidebar-section">
@@ -1054,6 +1067,7 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
                             <div class="email-field-value"><input type="text" class="subject-input" id="emailSubject" value="" placeholder="HM Distributors — Daily Quote Sheet"></div>
                         </div>
                     </div>
+                    <div class="qc-attach" id="qcAttachBar"></div>
                     <div class="email-body">
                         <div class="email-frame-label"><svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Preview: what your customers will see</div>
                         <div class="email-body-inner" id="emailPreviewBody"></div>
@@ -2443,6 +2457,25 @@ function switchView(viewId){
     if(main) main.scrollTop = 0;
 }
 
+// Quality reports tagged for the next quote (written by /quality/reports/, same site).
+const QC_TAGS_KEY = 'hm-quote-qc-reports';
+function getQcTags(){ try { const v = JSON.parse(localStorage.getItem(QC_TAGS_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.url && /^https:\/\//.test(x.url)) : []; } catch { return []; } }
+function setQcTags(list){ try { localStorage.setItem(QC_TAGS_KEY, JSON.stringify(list)); } catch {} onQcTagsChanged(); }
+function removeQcTag(id){ setQcTags(getQcTags().filter(x => x.id !== id)); }
+function renderQcAttach(){
+    const bar = document.getElementById('qcAttachBar'); if(!bar) return;
+    const list = getQcTags();
+    bar.innerHTML = list.length
+        ? `<div class="qa-head"><b>Quality reports with this quote</b><span>${list.length} PDF${list.length === 1 ? '' : 's'}</span><button class="link-btn" onclick="switchView('qc')">Add more</button></div>` +
+          list.map(r => `<div class="qa-item"><div><b>${escapeHtml(r.title)}</b><span>${escapeHtml(r.sub)}</span></div><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="link-btn">View</a><button class="qa-x" onclick="removeQcTag('${escapeHtml(r.id)}')" aria-label="Remove">&times;</button></div>`).join('')
+        : `<div class="qa-head empty"><span>No quality reports attached.</span><button class="link-btn" onclick="switchView('qc')">Add quality reports</button></div>`;
+    const badge = document.getElementById('qcNavBadge');
+    if(badge){ badge.textContent = list.length || ''; badge.hidden = !list.length; }
+}
+function onQcTagsChanged(){ renderQcAttach(); if(currentView === 'email') refreshEmailPreview(); }
+window.addEventListener('storage', e => { if(e.key === QC_TAGS_KEY) onQcTagsChanged(); });
+document.addEventListener('DOMContentLoaded', renderQcAttach);
+
 // Quality report pop-up: the reports list (iframe) asks the sheet to open one over the whole screen.
 function openQcReport(id){
     const pop = document.getElementById('qcPop'), f = document.getElementById('qcPopFrame');
@@ -2650,6 +2683,7 @@ function refreshEmailPreview(){
     const selected = clients.filter(c => c.selected);
     const recipientName = selected.length === 1 ? selected[0].name : 'Valued Customer';
     container.innerHTML = buildEmailBody(recipientName, '');
+    renderQcAttach();
     requestAnimationFrame(fitEmailPreview);
 }
 
@@ -2756,6 +2790,19 @@ function buildEmailBody(recipientName, baseUrl){
     });
     h += sections.join('');
 
+    // Quality reports tagged in Quality reports (PDF links; the bulk send can't carry attachments)
+    const qcTags = getQcTags();
+    if(qcTags.length){
+        h += `<tr><td style="padding:12px 33px 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid ${LINE};border-radius:8px;">`;
+        h += `<tr><td colspan="2" bgcolor="${SOFT}" style="background-color:${SOFT};padding:7px 12px;border-bottom:1px solid ${LINE};${F}font-size:10px;font-weight:bold;letter-spacing:.5px;text-transform:uppercase;color:${MUTED};">Quality control reports &#183; PDF</td></tr>`;
+        qcTags.forEach((r, i) => {
+            const bb = i === qcTags.length - 1 ? '' : `border-bottom:1px solid #eef1f4;`;
+            h += `<tr><td style="padding:8px 12px;${bb}${F}"><div style="font-size:13px;font-weight:bold;color:${INK};">${escapeHtml(r.title)}</div><div style="font-size:11px;color:${MUTED};margin-top:2px;">${escapeHtml(r.sub)}</div></td>`;
+            h += `<td align="right" style="padding:8px 12px;${bb}white-space:nowrap;"><a href="${escapeHtml(r.url)}" style="${F}display:inline-block;font-size:12px;font-weight:bold;color:${GREEN};text-decoration:none;border:1px solid ${GREEN};border-radius:5px;padding:5px 10px;">Open PDF</a></td></tr>`;
+        });
+        h += `</table></td></tr>`;
+    }
+
     // Call to order
     h += `<tr><td align="center" style="padding:15px 33px 6px;"><table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td bgcolor="${GREEN}" align="center" style="background-color:${GREEN};padding:7.5px 24px;border-radius:6px;"><a href="tel:+15202819534" style="${F}font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;">Call to order &#8212; (520) 281-9534</a></td></tr></table></td></tr>`;
 
@@ -2851,6 +2898,7 @@ async function sendEmails(){
             };
             Sync.saveQuote(entry);
             Sync.deleteDraft();
+            if(getQcTags().length) setQcTags([]); // reports went out with this quote
 
             // Update UI
             lastSentCache = data;

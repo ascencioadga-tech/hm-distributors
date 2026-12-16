@@ -367,6 +367,13 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 /* ── History ── */
 .qc-frame{display:block;width:100%;height:calc(100vh - 190px);min-height:520px;border:0;background:transparent}
 @media(max-width:768px){.qc-frame{height:calc(100dvh - 230px);min-height:420px}}
+.qc-pop{position:fixed;inset:0;z-index:2000;background:rgba(26,31,54,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .18s}
+.qc-pop.show{opacity:1}
+.qc-pop[hidden]{display:none}
+.qc-pop-box{width:min(880px,100%);height:min(94vh,1120px);background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);transform:translateY(8px) scale(.99);transition:transform .18s}
+.qc-pop.show .qc-pop-box{transform:none}
+.qc-pop-box iframe{display:block;width:100%;height:100%;border:0}
+@media(max-width:768px){.qc-pop{padding:0}.qc-pop-box{width:100%;height:100%;border-radius:0}}
 .history-filters{display:flex;gap:10px;margin-bottom:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .history-search{width:280px;max-width:100%}
 .history-seg{display:inline-flex;gap:2px;padding:3px;background:var(--subtle);border:1px solid var(--border);border-radius:8px}
@@ -1138,6 +1145,9 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
     <a onclick="switchView('qc')" data-mview="qc"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg><span>Quality</span></a>
     <a onclick="switchView('prefs')" data-mview="prefs"><svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></a>
 </nav>
+
+<!-- QUALITY REPORT POP-UP -->
+<div class="qc-pop" id="qcPop" hidden onclick="if(event.target===this)closeQcReport()"><div class="qc-pop-box"><iframe id="qcPopFrame" title="Quality report"></iframe></div></div>
 
 <!-- TOAST -->
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-icon"></span><span class="toast-msg"></span></div>
@@ -2425,12 +2435,32 @@ function switchView(viewId){
     if(viewId === 'products'){ renderProductsList(); }
     if(viewId === 'history'){ renderHistory(); }
     if(viewId === 'trends'){ renderTrends(); }
+    if(viewId !== 'qc' && !document.getElementById('qcPop').hidden) closeQcReport();
     if(viewId === 'qc'){ const f = document.getElementById('qcFrame'); if(!f.src) f.src = '/quality/reports/?embed=1'; }
     if(viewId === 'prefs'){ loadPrefsUI(); loadUsers(); }
     window.scrollTo(0,0);
     const main = document.querySelector('.main');
     if(main) main.scrollTop = 0;
 }
+
+// Quality report pop-up: the reports list (iframe) asks the sheet to open one over the whole screen.
+function openQcReport(id){
+    const pop = document.getElementById('qcPop'), f = document.getElementById('qcPopFrame');
+    f.src = '/quality/reports/?popup=1&id=' + encodeURIComponent(id);
+    pop.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => pop.classList.add('show'));
+}
+function closeQcReport(){
+    const pop = document.getElementById('qcPop');
+    pop.classList.remove('show'); document.body.style.overflow = '';
+    setTimeout(() => { pop.hidden = true; document.getElementById('qcPopFrame').src = 'about:blank'; }, 180);
+}
+window.addEventListener('message', e => {
+    if(e.origin !== location.origin || !e.data) return;
+    if(e.data.type === 'qc-open' && typeof e.data.id === 'string') openQcReport(e.data.id);
+    if(e.data.type === 'qc-close') closeQcReport();
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.getElementById('qcPop').hidden) closeQcReport(); });
 
 // ══════════════════════════════════════════
 //  EMAIL TEMPLATE

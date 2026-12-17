@@ -2481,6 +2481,14 @@ function switchView(viewId){
 
 // Quality reports tagged for the next quote (written by /quality/reports/, same site).
 const QC_TAGS_KEY = 'hm-quote-qc-reports';
+const QC_MAX_ATTACH = 5;
+function qcAttachments(){
+    return getQcTags().slice(0, QC_MAX_ATTACH).map(r => {
+        const lot = (String(r.sub || '').match(/Lot ([\w-]+)/) || [])[1];
+        const name = ('QC ' + String(r.title || 'report').replace(/\s*\u00b7\s*/g, ' ').replace(/[\/\\:*?"<>|]+/g, '-') + (lot ? ' Lot ' + lot : '')).replace(/\s+/g, ' ').trim().slice(0, 90);
+        return { filename: name + '.pdf', url: r.url };
+    });
+}
 let qcAttachOpen = false;
 function getAllQcTags(){ try { const v = JSON.parse(localStorage.getItem(QC_TAGS_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.id && x.title) : []; } catch { return []; } }
 /** Reports whose PDF is ready (these go in the email). */
@@ -2864,8 +2872,13 @@ function buildEmailBody(recipientName, baseUrl){
     if(qcTags.length){
         const TONES = {5:['#e6f4ea','#0e6b2e'],4:['#e6f4ea','#0e6b2e'],3:['#fff4d6','#8a5a00'],2:['#fde8e8','#a61b1b'],1:['#fde8e8','#a61b1b']};
         const n = qcTags.length;
-        h += `<tr><td style="padding:22px 33px 0;${F}"><div style="font-size:16px;font-weight:bold;color:${INK};">Quality reports for today&#8217;s loads</div><div style="font-size:13px;line-height:19px;color:${MUTED};margin-top:3px;">${n === 1 ? 'The full inspection report is' : `${n} full inspection reports are`} ready to view. Tap <b style="color:${INK};">Open PDF report</b> to see ${n === 1 ? 'it' : 'each one'}.</div></td></tr>`;
-        qcTags.forEach(r => {
+        const nA = Math.min(n, QC_MAX_ATTACH);
+        const lead = nA === n
+            ? (n === 1 ? 'The full inspection report is <b style="color:' + INK + ';">attached to this email</b> as a PDF.' : `The ${n} full inspection reports are <b style="color:${INK};">attached to this email</b> as PDFs.`)
+            : `The first ${nA} reports are <b style="color:${INK};">attached to this email</b> as PDFs. Tap <b style="color:${INK};">Open PDF report</b> for the others.`;
+        h += `<tr><td style="padding:22px 33px 0;${F}"><div style="font-size:16px;font-weight:bold;color:${INK};">Quality reports for today&#8217;s loads</div><div style="font-size:13px;line-height:19px;color:${MUTED};margin-top:3px;">${lead}</div></td></tr>`;
+        qcTags.forEach((r, qi) => {
+            const attached = qi < QC_MAX_ATTACH;
             const parts = String(r.sub || '').split(' \u00b7 ');
             const m = String(r.sub || '').match(/(\d) \u00b7 ([A-Za-z ]+?) quality/);
             const info = parts.filter(x => !/^\d$/.test(x) && !/quality$/.test(x)).join(' &#183; ');
@@ -2873,10 +2886,11 @@ function buildEmailBody(recipientName, baseUrl){
             const pill = m ? `<span style="display:inline-block;margin-top:8px;padding:3px 9px;border-radius:20px;background-color:${t[0]};color:${t[1]};font-size:12px;font-weight:bold;">${m[1]} &#183; ${escapeHtml(m[2])} quality</span>` : '';
             h += `<tr><td style="padding:10px 33px 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid ${LINE};border-radius:10px;"><tr>`;
             h += `<td valign="middle" style="padding:14px 16px;${F}"><div style="font-size:15px;font-weight:bold;color:${INK};">${escapeHtml(r.title)}</div><div style="font-size:12.5px;color:${MUTED};margin-top:3px;">${escapeHtml(info).replace(/&amp;#183;/g,'&#183;')}</div>${pill}</td>`;
-            h += `<td valign="middle" align="right" style="padding:14px 16px 14px 0;white-space:nowrap;"><table border="0" cellpadding="0" cellspacing="0"><tr><td bgcolor="${GREEN}" align="center" style="background-color:${GREEN};border-radius:8px;"><a href="${escapeHtml(r.url)}" target="_blank" style="${F}display:inline-block;padding:12px 18px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">Open PDF report &#8599;</a></td></tr></table></td>`;
+            if(attached) h += `<td valign="middle" align="right" style="padding:14px 16px 14px 0;white-space:nowrap;${F}"><div style="font-size:12.5px;font-weight:bold;color:${GREEN};">&#128206; PDF attached</div><a href="${escapeHtml(r.url)}" target="_blank" style="display:inline-block;margin-top:6px;font-size:12.5px;color:${MUTED};text-decoration:underline;">View online</a></td>`;
+            else h += `<td valign="middle" align="right" style="padding:14px 16px 14px 0;white-space:nowrap;"><table border="0" cellpadding="0" cellspacing="0"><tr><td bgcolor="${GREEN}" align="center" style="background-color:${GREEN};border-radius:8px;"><a href="${escapeHtml(r.url)}" target="_blank" style="${F}display:inline-block;padding:12px 18px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">Open PDF report &#8599;</a></td></tr></table></td>`;
             h += `</tr></table></td></tr>`;
         });
-        h += `<tr><td style="padding:8px 33px 4px;${F}font-size:11.5px;color:${MUTED};">Opens in your browser. No login needed.</td></tr>`;
+        h += `<tr><td style="padding:8px 33px 4px;${F}font-size:11.5px;color:${MUTED};">${nA ? 'Find the PDFs at the top or bottom of this email, depending on your mail app. ' : ''}Online copies open in your browser, no login needed.</td></tr>`;
     }
 
     // Call to order
@@ -2942,17 +2956,29 @@ async function sendEmails(){
     }
 
     try {
-        const res = await fetch('/.netlify/functions/send-quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                recipients: selected.map(c => ({ name: c.name, email: c.email })),
-                subject: subject,
-                htmlBody: htmlBody
-            })
-        });
-
-        const result = await res.json();
+        const attachments = qcAttachments();
+        const all = selected.map(c => ({ name: c.name, email: c.email }));
+        // With PDFs attached each buyer gets their own email (bulk sends can't carry files), so send in groups
+        const size = attachments.length ? 20 : all.length;
+        let res, result = { success: true, sent: 0, failed: 0, results: [], errors: [] };
+        for(let i = 0; i < all.length; i += size){
+            if(sendBtn && attachments.length) sendBtn.innerHTML = `Sending… ${Math.min(i + size, all.length)} of ${all.length}`;
+            res = await fetch('/.netlify/functions/send-quote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ recipients: all.slice(i, i + size), subject, htmlBody, attachments })
+            });
+            const part = await res.json().catch(() => ({ error: 'Bad response from the server' }));
+            if(!res.ok || !part.success){
+                if(result.sent === 0){ result = part; break; }
+                // some groups already went out: report the rest as failed
+                all.slice(i).forEach(r => result.errors.push({ ...r, error: part.error || 'Send failed' }));
+                result.failed += all.length - i;
+                break;
+            }
+            result.sent += part.sent; result.failed += part.failed;
+            result.results.push(...(part.results || [])); result.errors.push(...(part.errors || []));
+        }
 
         if(res.ok && result.success){
             // Save as last sent quote

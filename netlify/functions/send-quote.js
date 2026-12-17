@@ -9,6 +9,38 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Quality-report PDFs may only come from HM's own storage or site
+const ATTACH_HOSTS = [
+    'https://ubdvcjrrbvyibrnvsswo.supabase.co/storage/v1/object/public/qc-photos/',
+    'https://hmdistributors.com/'
+];
+const MAX_ATTACH = 5;
+const PER_SECOND = 8; // Resend allows 10 requests a second
+
+function cleanAttachments(list) {
+    if (!Array.isArray(list)) return [];
+    return list.slice(0, MAX_ATTACH).filter(a =>
+        a && typeof a.url === 'string' && ATTACH_HOSTS.some(h => a.url.startsWith(h)) && /\.pdf$/i.test(a.url.split('?')[0])
+    ).map(a => ({
+        filename: String(a.filename || 'Quality report.pdf').replace(/[\r\n"\\/]+/g, ' ').slice(0, 100).replace(/(\.pdf)?$/i, '.pdf'),
+        path: a.url
+    }));
+}
+
+async function sendOne(apiKey, email) {
+    for (let attempt = 1; ; attempt++) {
+        const res = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(email)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return { ok: true, id: data.id };
+        if (res.status === 429 && attempt < MAX_ATTEMPTS) { await sleep(1000 * attempt); continue; }
+        return { ok: false, error: data.message || `Send failed (${res.status})` };
+    }
+}
+
 async function sendBatch(apiKey, emails) {
     for (let attempt = 1; ; attempt++) {
         const res = await fetch('https://api.resend.com/emails/batch', {
@@ -53,7 +85,8 @@ exports.handler = async (event) => {
     };
 
     try {
-        const { recipients, subject, htmlBody } = JSON.parse(event.body);
+        const { recipients, subject, htmlBody, attachments } = JSON.parse(event.body);
+        const files = cleanAttachments(attachments);
 
         if (!recipients || !recipients.length) {
             return { statusCode: 400, headers, body: JSON.stringify({ error: 'No recipients provided' }) };
@@ -82,7 +115,33 @@ exports.handler = async (event) => {
             valid.push({ name: r.name, email });
         }
 
-        for (let i = 0; i < valid.length; i += BATCH_SIZE) {
+        const build = recipient => ({
+            from: 'Bert Monteverde – HM Distributors <quotes@hmdistributors.com>',
+            reply_to: 'bertm@hmdistinc.com',
+            to: [recipient.email],
+            subject,
+            html: htmlBody.replace(
+                /Good morning, <strong[^>]*>.*?<\/strong>/,
+                `Good morning, <strong style="color:#073015">${recipient.name}</strong>`
+            )
+        });
+
+        // With PDFs: one email per buyer (the batch endpoint can't carry attachments), 8 a second
+        if (files.length) {
+            for (let i = 0; i < valid.length; i += PER_SECOND) {
+                const wave = valid.slice(i, i + PER_SECOND);
+                const started = Date.now();
+                const outs = await Promise.all(wave.map(r => sendOne(RESEND_API_KEY, { ...build(r), attachments: files })));
+                wave.forEach((r, j) => {
+                    if (outs[j].ok) results.push({ name: r.name, email: r.email, id: outs[j].id, status: 'sent' });
+                    else errors.push({ name: r.name, email: r.email, error: outs[j].error });
+                });
+                const left = 1050 - (Date.now() - started);
+                if (i + PER_SECOND < valid.length && left > 0) await sleep(left);
+            }
+        }
+
+        for (let i = 0; !files.length && i < valid.length; i += BATCH_SIZE) {
             const chunk = valid.slice(i, i + BATCH_SIZE);
             const emails = chunk.map(recipient => ({
                 from: 'Bert Monteverde – HM Distributors <quotes@hmdistributors.com>',

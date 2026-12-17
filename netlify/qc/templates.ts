@@ -157,7 +157,7 @@ const BASE_TEMPLATES: Template[] = [
   { id: "caribe", name: "Caribe", sheetTitle: "Chile caribe", brand: "Mr. Produce", labels: MR,
     sizes: sizes(["Standard"]), defects: BEAN_DEFECTS },
   { id: "tomatillo", name: "Tomatillo", sheetTitle: "Tomatillo", brand: "Mr. Produce", labels: MR,
-    sizes: sizes(["Husk", "Peeled"]), defects: BEAN_DEFECTS },
+    sizes: sizes(["Husk", "Peeled", "#2"]), defects: BEAN_DEFECTS },
 ];
 
 /* Inspectors' full names for reports (sign-ins carry only a first name). */
@@ -320,11 +320,13 @@ export function summarize(t: Template, boxes: Box[]): Summary {
     });
   });
   const order = t.sizes.map((s) => s.code);
+  // sizes added in the app (not on the template) go after the template's own
+  const rank = (code: string) => { const i = order.indexOf(code); return i < 0 ? order.length : i; };
   return {
     pieces, defects,
     grade: pieces ? Math.max(0, (pieces - defects) / pieces) : null,
     bySize: [...sizeMap.entries()]
-      .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
       .map(([size, s]) => ({
         size, boxes: s.boxes, pieces: s.pieces, grade: s.pieces ? Math.max(0, (s.pieces - s.defects) / s.pieces) : null,
         byDefect: [...s.defs.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n, pct: s.pieces ? n / s.pieces : 0 })),

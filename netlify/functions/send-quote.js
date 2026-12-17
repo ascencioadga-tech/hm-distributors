@@ -23,7 +23,8 @@ function cleanAttachments(list) {
         a && typeof a.url === 'string' && ATTACH_HOSTS.some(h => a.url.startsWith(h)) && /\.pdf$/i.test(a.url.split('?')[0])
     ).map(a => ({
         filename: String(a.filename || 'Quality report.pdf').replace(/[\r\n"\\/]+/g, ' ').slice(0, 100).replace(/(\.pdf)?$/i, '.pdf'),
-        path: a.url
+        path: a.url,
+        content_type: 'application/pdf'
     }));
 }
 

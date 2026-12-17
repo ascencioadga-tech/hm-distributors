@@ -2864,7 +2864,7 @@ function buildEmailBody(recipientName, baseUrl){
     if(qcTags.length){
         const TONES = {5:['#e6f4ea','#0e6b2e'],4:['#e6f4ea','#0e6b2e'],3:['#fff4d6','#8a5a00'],2:['#fde8e8','#a61b1b'],1:['#fde8e8','#a61b1b']};
         const n = qcTags.length;
-        h += `<tr><td style="padding:22px 33px 0;${F}"><div style="font-size:16px;font-weight:bold;color:${INK};">Quality reports for today&#8217;s loads</div><div style="font-size:13px;line-height:19px;color:${MUTED};margin-top:3px;">${n === 1 ? 'The full inspection report is' : `${n} full inspection reports are`} ready to view. Tap <b style="color:${INK};">Open PDF report</b> to see it.</div></td></tr>`;
+        h += `<tr><td style="padding:22px 33px 0;${F}"><div style="font-size:16px;font-weight:bold;color:${INK};">Quality reports for today&#8217;s loads</div><div style="font-size:13px;line-height:19px;color:${MUTED};margin-top:3px;">${n === 1 ? 'The full inspection report is' : `${n} full inspection reports are`} ready to view. Tap <b style="color:${INK};">Open PDF report</b> to see ${n === 1 ? 'it' : 'each one'}.</div></td></tr>`;
         qcTags.forEach(r => {
             const parts = String(r.sub || '').split(' \u00b7 ');
             const m = String(r.sub || '').match(/(\d) \u00b7 ([A-Za-z ]+?) quality/);

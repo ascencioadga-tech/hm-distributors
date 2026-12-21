@@ -236,6 +236,10 @@ export type Inspection = {
   /** Seeded from a paper sheet; the handwriting may need checking. */
   fromPaper?: string;
   createdAt: string;
+  /** In the Trash since then (ISO). Deleting moves an inspection here for 30 days
+   *  (Restore brings it back); after that it is erased for good. */
+  deletedAt?: string;
+  deletedBy?: string;
 
   /* ---- reports (all optional; older inspections have none) ----
      Two recipients: the grower / shipper whose product HM received

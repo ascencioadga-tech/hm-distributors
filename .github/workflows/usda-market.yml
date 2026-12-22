@@ -1,0 +1,34 @@
+# Reads the USDA's public Nogales price report and saves it on the market-data branch,
+# where the Price trends page picks it up. That branch keeps the site itself from being rebuilt.
+name: USDA market prices
+on:
+  schedule:
+    - cron: '30 1 * * 2-6'    # 6:30 PM Arizona, Monday to Friday
+    - cron: '30 12 * * 1-6'   # 5:30 AM Arizona, in case the report came out late
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/usda-market.yml', '.github/scripts/usda_nogales.py']
+permissions:
+  contents: write
+concurrency: usda-market
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: market-data, path: data }
+      - run: |
+          pip install --quiet --break-system-packages pypdf==6.12.1
+          curl -fsSL --retry 4 --retry-all-errors --max-time 90 -o report.pdf https://www.ams.usda.gov/mnreports/ix_fv120.pdf
+          python3 .github/scripts/usda_nogales.py report.pdf data/market.json
+      - working-directory: data
+        run: |
+          git add market.json
+          git diff --cached --quiet && { echo "No new report"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "USDA Nogales prices"
+          git push

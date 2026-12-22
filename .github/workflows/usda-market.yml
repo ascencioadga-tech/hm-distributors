@@ -1,5 +1,5 @@
 # Reads the USDA's public Nogales price report and saves it on the market-data branch,
-# where the Price trends page picks it up. That branch keeps the site itself from being rebuilt.
+# where the Price trends page picks it up. That branch keeps the site itself from being rebuilt. Run it by hand from the Actions tab.
 name: USDA market prices
 on:
   schedule:

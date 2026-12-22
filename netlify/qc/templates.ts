@@ -258,6 +258,8 @@ export type Inspection = {
   origin?: string;
   /** 1–5; null/undefined = use the score suggested by the grade. */
   score?: number | null;
+  /** Comments came from "Write from the inspection": rewritten at Finish so they cover sizes added later. */
+  commentsAuto?: boolean;
   reportComments?: string;
   /** Pallet, labels, open box, thermometer — the shots that lead the report. */
   loadPhotos?: string[];
@@ -295,6 +297,17 @@ export const countOutOfSpec = (t: Template, b: Box): boolean => {
   const spec = t.sizes.find((s) => s.code === b.size)?.count;
   if (!spec || b.count == null) return false;
   return b.count < spec[0] || b.count > spec[1];
+};
+
+/** A box nobody has filled in yet (added, then left). */
+export const isBlankBox = (b: Box) => !b.size && !b.packer && b.count == null && b.weight == null && !boxDefects(b)
+  && !b.photos.length && !b.tagPhotos?.length && !Object.values(b.defectPhotos ?? {}).some((l) => l.length);
+
+/** The sizes in an inspection, in the sheet's order (added sizes last). */
+export const sizesOf = (t: Template, boxes: Box[]): string[] => {
+  const order = t.sizes.map((s) => s.code);
+  const rank = (c: string) => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
+  return [...new Set(boxes.map((b) => b.size).filter(Boolean))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 };
 
 export type Summary = {

@@ -747,73 +747,107 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
     .pdf-toolbar{display:none}
 }
 
-/* ── Price trends (draft, 12/21) ── */
+/* ── Price trends ── three text sizes below the page title: 18 section, 14 text, 12 notes */
 #view-trends .trend-summary{display:none}
-.pt{display:grid;gap:20px}
-.pt .card-head{flex-wrap:wrap}
-.pt-sample{padding:10px 14px;border:1px solid #f0d998;background:#fff8e3;color:#7a4b00;border-radius:var(--radius);font-size:14px}
-.pt-counts{display:flex;gap:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.pt-movers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.pt-mover{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:none;border:0;border-right:1px solid #eef1f4;border-bottom:1px solid #eef1f4;margin:0 -1px -1px 0;padding:16px 18px;cursor:pointer;font:inherit;color:var(--text);min-width:0}
-.pt-mover:hover{background:var(--subtle)}
-.pt-mover:focus-visible,.pt-tab:focus-visible,.pt-row:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
-.pt-mover .n{font-size:14px;font-weight:500;display:flex;gap:7px;align-items:center}
-.pt-mover .n small{font-size:14px;color:var(--muted);font-weight:400}
-.pt-mover .p{font-size:22px;font-weight:600;letter-spacing:-.3px;margin-top:5px;font-variant-numeric:tabular-nums}
-.pt-mover .d{font-size:13px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
-.pt-up{color:var(--up);font-weight:600}.pt-down{color:var(--down);font-weight:600}
-.pt-none{padding:22px 18px;color:var(--muted);font-size:14px}
-.pt-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pt-bar select{height:36px;border:1px solid var(--border-strong);border-radius:6px;background:var(--canvas);padding:0 32px 0 12px;font:inherit;font-size:15px;font-weight:600;color:var(--text);max-width:100%;appearance:none;-webkit-appearance:none;background:var(--canvas) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23697386' stroke-width='1.8'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
+.pt{display:grid;gap:20px;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+.pt .card{overflow:hidden}
+.pt button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.pt button:focus-visible,.pt summary:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:4px}
+.pt h3{font-size:18px;font-weight:600;letter-spacing:-.2px;margin:0}
+.pt h4{font-size:14px;font-weight:600;margin:0}
+.pt p{margin:0}.pt b{font-weight:600}
+.pt small{font-size:12px;font-weight:400;color:var(--muted)}
+.pt a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.pt-sample{padding:10px 14px;border:1px solid #f0d998;background:#fff8e3;color:#7a4b00;border-radius:var(--radius)}
+.pt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 20px 16px}
+.pt-head p{margin-top:4px;color:var(--muted)}
+.pt .pt-link,.pt summary{color:var(--brand);font-weight:500;white-space:nowrap}
+.pt .pt-link:hover,.pt summary:hover{text-decoration:underline}
+.pt-up{color:var(--up);font-weight:600}.pt-down{color:var(--down);font-weight:600}.pt-flat{color:var(--muted)}
+.pt-none{padding:0 0 20px;color:var(--muted)}
+.pt .n{font-weight:500;min-width:0}
+/* 1 what moved */
+.pt-sides{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:0 20px 14px}.pt-sides.one{grid-template-columns:1fr}
+.pt-side h4{margin-bottom:4px}
+.pt .pt-move{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(40px,1fr) 122px 42px;gap:12px;align-items:center;width:100%;height:40px;border-top:1px solid #eef1f4}
+.pt-move.extra{display:none!important}.pt-moves.all .pt-move.extra{display:grid!important}
+.pt-move:hover,.pt-mk:hover,.pt-item:hover{background:var(--subtle)!important}
+.pt-move .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-move .v{color:var(--muted);white-space:nowrap}.pt-move .v b{color:var(--text)}
+.pt-move .pc{text-align:right}
+.pt-move .track{height:6px;border-radius:3px;background:#eef1f4}
+.pt-move .fill{display:block;height:100%;border-radius:3px}.pt-move .fill.up{background:var(--up)}.pt-move .fill.down{background:var(--down)}
+/* 2 products: list and chart side by side */
+.pt-two{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);border-top:1px solid var(--border);align-items:start}
+#ptList{border-right:1px solid var(--border);align-self:stretch}
+.pt .pt-item{display:grid;grid-template-columns:minmax(0,1fr) 64px 50px 66px;gap:10px;align-items:center;width:100%;height:48px;padding:0 16px 0 20px;border-bottom:1px solid #eef1f4}
+.pt-item:last-of-type{border-bottom:0}
+.pt-item .n{line-height:1.3}.pt-item .n small{display:block}
+.pt-item svg{width:64px;height:22px;color:#a3acb9}
+.pt-item b,.pt-item>span:last-child{text-align:right;white-space:nowrap}
+.pt-item>span:last-child{font-weight:500;font-size:12px}
+.pt-item[aria-expanded=true]{background:var(--subtle)!important;box-shadow:inset 3px 0 0 #1f5fae}
+.pt-item[aria-expanded=true] svg{color:#1f5fae}
+#ptProduct{padding:16px 20px;position:sticky;top:64px}
+#ptProduct[hidden]{display:none}
+.pt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pt-bar h4{font-size:18px;letter-spacing:-.2px;margin-right:auto}
 .pt-tabs{display:inline-flex;border:1px solid var(--border);border-radius:6px;padding:2px;background:var(--subtle)}
-.pt-tab{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:5px 11px;border-radius:4px;cursor:pointer}
-.pt-tab[aria-pressed=true]{background:var(--canvas);color:var(--text);box-shadow:var(--shadow-sm)}
-.pt-chart{position:relative;padding:16px 18px 6px}
+.pt .pt-tab{font-size:12px;font-weight:500;color:var(--muted);padding:4px 10px;border-radius:4px}
+.pt .pt-tab[aria-pressed=true]{background:var(--canvas);color:var(--text);box-shadow:var(--shadow-sm)}
+.pt-now{margin-top:6px!important;color:var(--text-2)}.pt-now>b{color:var(--text)}
+.pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pt .pt-chips button{border:1px solid var(--border);border-radius:6px;padding:4px 11px;font-size:12px;font-weight:500;color:var(--text-2)}
+.pt .pt-chips button[aria-pressed=true]{border-color:#1f5fae;color:#1f5fae;font-weight:600}
+.pt-chart{position:relative;margin-top:6px}
 .pt-chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
-.pt-chart text{font-family:inherit;font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
-.pt-chart text.end{font-weight:600;fill:var(--text-2)}
-.pt-tip{position:absolute;pointer-events:none;background:var(--canvas);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow-md);padding:9px 11px;font-size:13px;min-width:150px;z-index:3}
-.pt-tip b{display:block;margin-bottom:4px;font-weight:600}
-.pt-tip div{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums;color:var(--text-2)}
-.pt-key{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
-.pt-table{width:100%;border-collapse:collapse}
-.pt-table th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
-.pt-table td{padding:11px 12px;text-align:right;border-bottom:1px solid #eef1f4;font-size:14px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pt-table th:first-child,.pt-table td:first-child{text-align:left;padding-left:18px}
-.pt-table th:last-child,.pt-table td:last-child{padding-right:18px}
-.pt-table tr:last-child td{border-bottom:0}
-.pt-table .big{font-weight:600;color:var(--text)}
-.pt-row{cursor:pointer}.pt-row:hover td{background:var(--subtle)}
-.pt-row[aria-pressed=true] td{background:var(--brand-soft)}
-.pt-date{display:block;font-size:12px;color:var(--muted)}
-.pt-foot{padding:12px 18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.5}
-.pt-foot a{color:var(--brand)}
-.pt-foot p{margin:0}.pt-foot p+p{margin-top:6px}
-.pt-pos{font-weight:600}.pt-pos.above{color:#8a4b00}.pt-pos.below{color:#1f5fae}.pt-pos.in{color:var(--text-2)}
-.pt-range{width:170px;height:22px;display:block;margin-left:auto}
-.pt-other{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.pt-other>div{padding:13px 18px;border-bottom:1px solid #eef1f4}
-.pt-other h4{font-size:14px;font-weight:600;color:var(--text);margin:0 0 5px}
-.pt-other li{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--text-2);list-style:none;padding:2px 0;font-variant-numeric:tabular-nums}
-.pt-other ul{margin:0;padding:0}
-.pt-sub{padding:14px 18px 8px;font-size:14px;font-weight:600;border-top:1px solid var(--border)}
-.pt-phone{display:none}
+.pt-chart text{font-family:inherit;font-size:12px;fill:var(--muted)}
+.pt-chart text.end{font-weight:600;fill:#1f5fae}
+.pt-chart text.mk{font-weight:600;fill:var(--text);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.pt-tip{position:absolute;top:0;pointer-events:none;background:var(--text);color:#fff;border-radius:6px;padding:5px 10px;font-size:12px;text-align:center;white-space:nowrap;z-index:3}
+.pt-tip b{display:block;font-size:14px}
+.pt-under{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.pt-note{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.pt-note i{width:7px;height:16px;border-radius:4px;background:#c3ccd7}
+.pt-table{width:100%;border-collapse:collapse;margin-top:10px}
+.pt-table th{font-size:12px;font-weight:500;color:var(--muted);text-align:right;padding:6px 0}
+.pt-table td{padding:8px 0;text-align:right;border-top:1px solid #eef1f4;white-space:nowrap}
+.pt-table small{margin-left:6px}
+.pt-table th:first-child,.pt-table td:first-child{text-align:left}
+/* 3 market */
+.pt-mkhead,.pt .pt-mk{display:grid;grid-template-columns:minmax(0,1.5fr) 60px minmax(110px,1.6fr) 118px 92px;gap:18px;align-items:center;width:100%;padding:0 20px;border-top:1px solid #eef1f4}
+.pt-mkhead{height:32px;font-size:12px;color:var(--muted)}
+.pt .pt-mk{height:44px}
+.pt-mk .hm,.pt-mk .mr,.pt-mk .pos,.pt-mkhead>span:nth-child(2),.pt-mkhead>span:nth-child(n+4){text-align:right;white-space:nowrap}
+.pt-mk .mr{color:var(--muted)}.pt-mk .pos{font-weight:600}
+.pt-mk .scale{position:relative;height:12px;background:linear-gradient(var(--border),var(--border)) center/100% 1px no-repeat}
+.pt-mk .band{position:absolute;top:3px;height:6px;border-radius:3px;background:#c3ccd7}
+.pt-mk .dot{position:absolute;top:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--text);border:2px solid #fff}
+.pt-mkhead .key{display:flex;align-items:center;gap:5px}.pt-mkhead i.d{width:8px;height:8px;border-radius:50%;background:var(--text)}.pt-mkhead i.b{width:16px;height:6px;border-radius:3px;background:#c3ccd7;margin-left:8px}
+.pt details{border-top:1px solid var(--border)}
+.pt summary{padding:12px 20px;cursor:pointer}
+.pt-market .pt-none{padding:0 20px 16px}
+.pt-notes{padding:0 20px 16px;color:var(--muted);display:grid;gap:12px}
+.pt-other{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;color:var(--text-2)}
+.pt-other ul{margin:4px 0 0;padding:0}
+.pt-other li{display:flex;justify-content:space-between;gap:12px;list-style:none;padding:2px 0}.pt-other li span:last-child{white-space:nowrap}
 @media(max-width:900px){
-  .pt-phone{display:block;margin-top:2px}
-  .pt-movers{grid-template-columns:1fr 1fr}
-  .pt-movers,.pt .card{overflow:hidden}
-  .pt-mover{padding:13px 14px}.pt-mover .p{font-size:18px}
-  .pt-mover .n{flex-wrap:wrap;gap:2px 6px}
-  .pt-other{grid-template-columns:1fr}
-  .pt-tab{padding:9px 13px}.pt-bar{width:100%}.pt-bar select{height:44px;flex:1 1 100%}
-  .pt-chart{padding:12px 10px 4px}
-  .pt-table .opt{display:none}
-  .pt-table td,.pt-table th{padding-left:6px;padding-right:6px}
-  .pt-table th:first-child,.pt-table td:first-child{padding-left:14px;white-space:normal}
-  .pt-table th:last-child,.pt-table td:last-child{padding-right:14px}
-  .pt-range{width:88px}
+  .pt{gap:16px}.pt-head{padding:16px 16px 12px}
+  .pt-sides{grid-template-columns:1fr;gap:16px;padding:0 16px 8px}
+  .pt .pt-move{grid-template-columns:minmax(0,1fr) auto 42px;gap:7px 10px;height:auto;padding:11px 0}
+  .pt-move .track{grid-row:2;grid-column:1/-1;height:4px}
+  .pt-two{display:block}#ptList{border-right:0}
+  .pt .pt-item{height:52px;padding:0 16px}
+  #ptProduct{position:static;padding:14px 16px 18px;border-bottom:1px solid var(--border)}
+  .pt-bar h4{display:none}.pt-bar{justify-content:space-between}
+  .pt .pt-tab{padding:9px 12px}.pt .pt-chips button{padding:9px 13px}
+  .pt .pt-link,.pt summary{padding-top:10px;padding-bottom:10px;margin:-10px 0}.pt summary{padding:14px 16px;margin:0}
+  .pt-under{margin-top:14px}.pt-table small{display:block;margin:0}
+  .pt-mkhead{display:none}
+  .pt .pt-mk{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;height:auto;padding:13px 16px}
+  .pt-mk .n{grid-area:1/1}.pt-mk .pos{grid-area:1/2}.pt-mk .scale{grid-area:2/1/3/3}.pt-mk .hm{grid-area:3/1;text-align:left}.pt-mk .hm::before{content:'HM ';font-weight:400;color:var(--muted)}.pt-mk .mr{grid-area:3/2}.pt-mk .mr::before{content:'Market '}
+  .pt-other{grid-template-columns:1fr}.pt-notes{padding:0 16px 16px}
 }
-.pt-other li span:last-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3475,9 +3509,8 @@ async function clearHistory(){
 //  PRICE TRENDS: what moved · product chart · HM vs. the Nogales market
 //  Replaces renderTrends(). Every number here is calculated; nothing is estimated.
 // ══════════════════════════════════════════
-const PT_COLORS = ['#1f5fae', '#c2500b', '#0b7f63', '#a3267d', '#7a6200', '#5b4bc4'];
-const PT_BIG_MOVE = 6;
-let ptState = { product: null, col: 0, size: null, range: 'all' }, ptData = null;
+const PT_TOP_MOVES = 3;
+let ptState = { product: null, col: 0, size: null, range: 'all', open: false }, ptData = null;
 
 // HM product → USDA product. `sizes` only where both sides name the size the same way.
 const PT_MARKET = [
@@ -3570,125 +3603,155 @@ const ptRangeText = m => m.low === m.high ? ptMoney(m.low) : `${ptMoney(m.low)} 
 
 // ── 1. What moved ──
 function ptMoversHtml(quotes, products){
-    const n = quotes.length, now = quotes[n - 1], before = quotes[n - 2];
-    const moves = []; let up = 0, down = 0, same = 0, added = 0, gone = 0;
-    products.forEach(p => p.cols.forEach((c, ci) => c.sizes.forEach(s => {
-        const a = s.points[n - 2].v, b = s.points[n - 1].v;
-        if(a === null && b === null) return;
-        if(a === null){ added++; return; }
-        if(b === null){ gone++; return; }
-        const d = b - a;
-        if(Math.abs(d) < 0.005){ same++; return; }
-        d > 0 ? up++ : down++;
-        moves.push({ p, ci, c, s, a, b, d, pct: a ? d / a * 100 : 0 });
-    })));
-    moves.sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
-    const counts = [[up, 'up'], [down, 'down'], [same, 'the same'], [added, 'new'], [gone, 'not quoted']].filter(x => x[0]).map(x => `<span>${x[0]} ${x[1]}</span>`).join('');
-    // one box per product: its biggest change, and how many of its other prices moved too
-    const lead = moves.filter((m, i) => moves.findIndex(x => x.p === m.p) === i);
-    const more = m => { const k = moves.filter(x => x.p === m.p).length - 1; return k ? `<span class="d" style="display:block">${k} other price${k === 1 ? '' : 's'} changed too</span>` : ''; };
-    const body = moves.length ? `<div class="pt-movers">${lead.slice(0, PT_BIG_MOVE).map(m => `
-        <button class="pt-mover" data-key="${escapeHtml(m.p.key)}" data-col="${m.ci}" data-size="${escapeHtml(m.s.size)}">
-            <span class="n ${m.p.theme}"><span class="pg-dot"></span>${escapeHtml(m.p.name)} <small>${escapeHtml(m.s.size)}${m.p.cols.length > 1 ? ' · ' + escapeHtml(m.c.label) : ''}</small></span>
-            <span class="p" style="display:block">${ptMoney(m.b)}</span>
-            <span class="d" style="display:block"><span class="${m.d > 0 ? 'pt-up' : 'pt-down'}">${m.d > 0 ? '▲' : '▼'} ${ptMoney(Math.abs(m.d))} (${Math.abs(m.pct).toFixed(1)}%)</span> from ${ptMoney(m.a)}</span>${more(m)}
-        </button>`).join('')}</div>${lead.length > PT_BIG_MOVE ? `<div class="pt-foot">Showing the ${PT_BIG_MOVE} products that moved most, of ${lead.length}.</div>` : ''}`
-        : `<div class="pt-none">No prices changed between these two quotes.</div>`;
-    return `<div class="card"><div class="card-head"><div><h3>What moved</h3><span class="sub">${ptDay(now.timestamp, true)} against ${ptDay(before.timestamp, true)}</span></div><div class="pt-counts">${counts}</div></div>${body}</div>`;
+    const n = quotes.length, now = quotes[n - 1], before = quotes[n - 2], lead = [];
+    products.forEach(p => {
+        let best = null, others = 0;
+        p.cols.forEach((c, ci) => c.sizes.forEach(s => {
+            const a = s.points[n - 2].v, b = s.points[n - 1].v;
+            if(a === null || b === null || Math.abs(b - a) < 0.005) return;
+            const m = { p, ci, c, s, a, b, d: b - a, pct: a ? (b - a) / a * 100 : 0 };
+            others++; if(!best || Math.abs(m.pct) > Math.abs(best.pct)) best = m;
+        }));
+        if(best) lead.push({ ...best, others: others - 1 });
+    });
+    const up = lead.filter(m => m.d > 0).sort((x, y) => y.pct - x.pct), down = lead.filter(m => m.d < 0).sort((x, y) => x.pct - y.pct);
+    const top = Math.max(1, ...lead.map(m => Math.abs(m.pct)));
+    const row = (m, i) => `<button class="pt-move${i >= PT_TOP_MOVES ? ' extra' : ''}" data-key="${escapeHtml(m.p.key)}" data-col="${m.ci}" data-size="${escapeHtml(m.s.size)}">
+            <span class="n">${escapeHtml(m.p.name)} <small>${escapeHtml(m.s.size)}${m.p.cols.length > 1 ? ' · ' + escapeHtml(m.c.label) : ''}</small></span>
+            <span class="track"><span class="fill ${m.d > 0 ? 'up' : 'down'}" style="width:${Math.max(3, Math.abs(m.pct) / top * 100).toFixed(1)}%"></span></span>
+            <span class="v">${ptMoney(m.a)} → <b>${ptMoney(m.b)}</b></span>
+            <span class="${m.d > 0 ? 'pt-up' : 'pt-down'} pc">${m.d > 0 ? '+' : '−'}${Math.abs(m.pct).toFixed(0)}%</span>
+        </button>`;
+    const side = (list, cls, title) => list.length ? `<div class="pt-side"><h4 class="${cls}">${title}</h4>${list.map(row).join('')}</div>` : '';
+    const word = k => `${k} product${k === 1 ? '' : 's'}`;
+    const say = !lead.length ? 'No prices changed' : up.length && down.length ? `${word(up.length)} went up, ${down.length} went down` : up.length ? `${word(up.length)} went up` : `${word(down.length)} went down`;
+    const more = up.length > PT_TOP_MOVES || down.length > PT_TOP_MOVES;
+    return `<section class="card pt-moves"><div class="pt-head"><div><h3>${say}</h3><p>${ptDay(now.timestamp)} compared with ${ptDay(before.timestamp)}</p></div>${more ? '<button class="pt-link" id="ptAllMoves" aria-expanded="false">See all</button>' : ''}</div>${lead.length ? `<div class="pt-sides${up.length && down.length ? '' : ' one'}">${side(up, 'pt-up', '▲ Up')}${side(down, 'pt-down', '▼ Down')}</div>` : ''}</section>`;
 }
 
 // ── 2. One product, every size ──
-function ptChart(box, sizes, quotes, colorOf, focus, markets){
-    const W = Math.max(320, box.clientWidth - 36), phone = W < 600, H = phone ? 250 : 300;
-    const L = 46, R = phone ? 48 : 58, T = 12, B = 28;
+// The size quoted most often stands for the product
+const ptLead = sizes => sizes.reduce((a, b) => b.points.filter(p => p.v !== null).length > a.points.filter(p => p.v !== null).length ? b : a);
+
+// Drop the empty stretch before the first price, so no chart starts with a blank
+const ptTrim = points => points.slice(Math.max(0, points.findIndex(p => p.v !== null)));
+
+function ptSpark(points){
+    points = ptTrim(points);
+    const pts = points.map((p, i) => ({ i, v: p.v })).filter(p => p.v !== null), W = 72, H = 24;
+    const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), n = points.length - 1 || 1;
+    const x = i => 2 + i / n * (W - 7), y = v => hi === lo ? H / 2 : 3 + (hi - v) / (hi - lo) * (H - 6), last = pts[pts.length - 1];
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${pts.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last.i)}" cy="${y(last.v)}" r="2.25" fill="currentColor"/></svg>`;
+}
+
+// One size drawn strongly, the rest faint behind it
+function ptChart(box, sizes, quotes, focus, markets){
+    const W = Math.max(280, box.clientWidth), phone = W < 440, H = phone ? 240 : 320;
+    const L = 34, R = 56, T = 30, B = 30, main = sizes.find(s => s.size === focus);
     const t0 = quotes[0].timestamp, t1 = quotes[quotes.length - 1].timestamp;
     const vals = sizes.flatMap(s => s.points.filter(p => p.v !== null).map(p => p.v));
     markets.forEach(m => vals.push(m.low, m.high));
     let lo = Math.min(...vals), hi = Math.max(...vals);
-    const raw = Math.max(hi - lo, 1) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    const step = [1, 2, 5, 10].map(k => k * mag).find(k => k >= raw);
+    const raw = Math.max(hi - lo, 1) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(k => k * mag).find(k => k >= raw);
     lo = Math.max(0, Math.floor((lo - step * .15) / step) * step); hi = Math.ceil((hi + step * .15) / step) * step;
-    const x = t => t1 === t0 ? (L + W - R) / 2 : L + (t - t0) / (t1 - t0) * (W - L - R);
-    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const x = t => t1 === t0 ? (L + W - R) / 2 : L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const path = s => { let d = '', open = false; s.points.forEach(p => { if(p.v === null){ open = false; return; } d += `${open ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`; open = true; }); return d; };
     let g = '';
-    for(let v = lo; v <= hi + step / 100; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e9edf2"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">$${step < 1 ? v.toFixed(2) : Math.round(v)}</text>`;
-    const ticks = phone ? 3 : 6; let lastKey = '';
-    for(let i = 0; i < ticks; i++){
-        const t = t0 + (t1 - t0) * i / (ticks - 1), k = ptDay(t);
-        if(k !== lastKey) g += `<text x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle'}">${k}</text>`;
-        lastKey = k;
-    }
-    markets.forEach(m => { const mx = Math.min(W - R, Math.max(L, x(m.t))); g += `<line x1="${mx}" x2="${mx}" y1="${y(m.high)}" y2="${Math.max(y(m.low), y(m.high) + 3)}" stroke="#9aa5b4" stroke-width="10" stroke-linecap="round" opacity=".45"/>`; });
-    const ends = [];
-    [...sizes].sort((a, b) => (a.size === focus) - (b.size === focus)).forEach(s => {
-        const c = colorOf(s.size), dim = focus && s.size !== focus; let d = '', open = false, last = null;
-        s.points.forEach(p => { if(p.v === null){ open = false; return; } d += `${open ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`; open = true; last = p; });
-        g += `<g opacity="${dim ? .3 : 1}"><path d="${d}" fill="none" stroke="${c}" stroke-width="${focus === s.size ? 2.75 : 2}" stroke-linejoin="round" stroke-linecap="round"/>${s.points.filter((p, i) => p.v !== null && (p === last || ((s.points[i - 1] || {}).v ?? null) === null && ((s.points[i + 1] || {}).v ?? null) === null)).map(p => `<circle cx="${x(p.t)}" cy="${y(p.v)}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')}</g>`;
-        if(last && last.t === t1) ends.push({ y: y(last.v), label: s.size, dim });
-    });
-    ends.sort((a, b) => a.y - b.y); ends.forEach((e, i) => { if(i) e.y = Math.max(e.y, ends[i - 1].y + 14); });
+    for(let v = lo; v <= hi + step / 100; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">$${step < 1 ? v.toFixed(2) : Math.round(v)}</text>`;
+    const ticks = phone ? 3 : 5; let seen = '';
+    for(let i = 0; i < ticks; i++){ const t = t0 + (t1 - t0) * i / (ticks - 1), k = ptDay(t); if(k !== seen) g += `<text x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle'}">${k}</text>`; seen = k; }
+    markets.forEach(m => { const mx = Math.min(W - R, Math.max(L, x(m.t))); g += `<line x1="${mx}" x2="${mx}" y1="${y(m.high)}" y2="${Math.max(y(m.low), y(m.high) + 3)}" stroke="#c3ccd7" stroke-width="10" stroke-linecap="round"/>`; });
+    sizes.filter(s => s !== main).forEach(s => g += `<path d="${path(s)}" fill="none" stroke="#d5dbe3" stroke-width="1.5" stroke-linejoin="round"/>`);
+    const ends = sizes.map(s => ({ s, p: s.points[s.points.length - 1] })).filter(e => e.p.v !== null).map(e => ({ y: y(e.p.v), t: e.s.size, on: e.s === main })).sort((a, b) => a.y - b.y);
+    ends.forEach((e, i) => { if(i) e.y = Math.max(e.y, ends[i - 1].y + 14); });
     const over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if(over > 0) ends.forEach(e => e.y -= over);
-    g += ends.map(e => `<text class="end" x="${W - R + 9}" y="${e.y + 4}" opacity="${e.dim ? .45 : 1}">${escapeHtml(e.label)}</text>`).join('');
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price of each size over time. The table below has the same figures.">${g}<line class="cross" y1="${T}" y2="${H - B}" stroke="#a3acb9" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="pt-tip" hidden></div>`;
+    g += ends.map(e => `<text class="${e.on ? 'end' : ''}" x="${W - R + 11}" y="${e.y + 4}">${escapeHtml(e.t)}</text>`).join('');
+    const pts = main.points.filter(p => p.v !== null), last = pts[pts.length - 1];
+    const top = pts.reduce((a, b) => b.v >= a.v ? b : a), low = pts.reduce((a, b) => b.v <= a.v ? b : a);
+    g += `<path d="${path(main)}" fill="none" stroke="#1f5fae" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const mark = (p, word, dy) => { const px = x(p.t), an = px < L + 45 ? 'start' : px > W - R - 45 ? 'end' : 'middle'; return `<circle cx="${px}" cy="${y(p.v)}" r="4" fill="#fff" stroke="#1f5fae" stroke-width="2"/><text class="mk" x="${px}" y="${y(p.v) + dy}" text-anchor="${an}">${word} ${ptMoney(p.v)}</text>`; };
+    if(top.v !== low.v) g += mark(top, 'High', -12) + mark(low, 'Low', 21);
+    g += `<circle cx="${x(last.t)}" cy="${y(last.v)}" r="5" fill="#1f5fae" stroke="#fff" stroke-width="2"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price of ${escapeHtml(focus)} over time. All the numbers are in the list below.">${g}<line class="cross" y1="${T}" y2="${H - B}" stroke="#a3acb9" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="pt-tip" hidden></div>`;
     const svg = box.querySelector('svg'), cross = box.querySelector('.cross'), tip = box.querySelector('.pt-tip');
     const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
-    svg.addEventListener('pointermove', e => {
+    const show = e => {
         const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
         const i = quotes.reduce((best, q, k) => Math.abs(x(q.timestamp) - px) < Math.abs(x(quotes[best].timestamp) - px) ? k : best, 0);
-        const cx = x(quotes[i].timestamp); cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
-        tip.innerHTML = `<b>${ptDay(quotes[i].timestamp, true)}</b>` + sizes.map(s => `<div><span><i class="pt-key" style="background:${colorOf(s.size)}"></i>${escapeHtml(s.size)}</span><span>${s.points[i].v === null ? 'Not quoted' : ptMoney(s.points[i].v)}</span></div>`).join('');
-        tip.hidden = false;
-        const left = r.left - box.getBoundingClientRect().left + cx / W * r.width; tip.style.top = '14px';
-        tip.style.left = (left + tip.offsetWidth + 16 > box.clientWidth ? Math.max(4, left - tip.offsetWidth - 12) : left + 12) + 'px';
-    });
+        const cx = x(quotes[i].timestamp), v = main.points[i].v; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+        tip.innerHTML = `${ptDay(quotes[i].timestamp, true)}<b>${v === null ? 'Not quoted' : ptMoney(v)}</b>`; tip.hidden = false;
+        const left = r.left - box.getBoundingClientRect().left + cx / W * r.width;
+        tip.style.left = Math.max(4, Math.min(box.clientWidth - tip.offsetWidth - 4, left - tip.offsetWidth / 2)) + 'px';
+    };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
     svg.addEventListener('pointerleave', hide); svg.addEventListener('pointercancel', hide);
+}
+
+function ptListHtml(products){
+    return products.map(p => {
+        const s = ptLead(p.cols[0].sizes), pts = s.points.filter(x => x.v !== null), last = pts[pts.length - 1], d = last.v - pts[0].v;
+        return `<button class="pt-item" data-key="${escapeHtml(p.key)}" data-size="${escapeHtml(s.size)}"><span class="n">${escapeHtml(p.name)} <small>${escapeHtml(s.size)}</small></span>${ptSpark(s.points)}<b>${ptMoney(last.v)}</b>${ptChange(d, true)}</button>`;
+    }).join('');
+}
+const ptChange = (d, short) => Math.abs(d) < .005 ? `<span class="pt-flat">${short ? 'Same' : 'No change'}</span>` : `<span class="${d > 0 ? 'pt-up' : 'pt-down'}">${d > 0 ? '▲' : '▼'} ${ptMoney(Math.abs(d))}</span>`;
+const ptPhone = () => window.matchMedia('(max-width:900px)').matches;
+
+// Computer: the chart sits beside the list. Phone: it opens under the product that was tapped.
+function ptPlace(){
+    const el = document.getElementById('ptProduct'), list = document.getElementById('ptList'); if(!el || !list) return;
+    const phone = ptPhone(), on = [...list.querySelectorAll('.pt-item')].find(t => t.dataset.key === ptState.product), show = !phone || ptState.open;
+    if(phone) on.after(el); else list.after(el);
+    el.hidden = !show;
+    list.querySelectorAll('.pt-item').forEach(t => t.setAttribute('aria-expanded', show && t === on));
 }
 
 function ptRenderProduct(){
     const { quotes, products, market } = ptData, el = document.getElementById('ptProduct');
     const p = products.find(x => x.key === ptState.product) || products[0]; ptState.product = p.key;
-    const col = p.cols[ptState.col] || p.cols[ptState.col = 0];
-    const cutoff = quotes[quotes.length - 1].timestamp - 30 * 864e5;
-    const keep = quotes.map((q, i) => i).filter(i => ptState.range === 'all' || quotes[i].timestamp >= cutoff);
+    const col = p.cols[ptState.col] || p.cols[ptState.col = 0], cutoff = quotes[quotes.length - 1].timestamp - 30 * 864e5;
+    let keep = quotes.map((q, i) => i).filter(i => ptState.range === 'all' || quotes[i].timestamp >= cutoff);
+    const pick = () => col.sizes.map(s => ({ size: s.size, points: keep.map(i => s.points[i]) })).filter(s => s.points.some(x => x.v !== null));
+    let sizes = pick();
+    if(sizes.length && !sizes.some(s => s.size === ptState.size)) ptState.size = ptLead(sizes).size;
+    let main = sizes.find(s => s.size === ptState.size);
+    if(main){ keep = keep.slice(main.points.findIndex(x => x.v !== null)); sizes = pick(); main = sizes.find(s => s.size === ptState.size); }
     const qs = keep.map(i => quotes[i]);
-    const sizes = col.sizes.map(s => ({ size: s.size, points: keep.map(i => s.points[i]) })).filter(s => s.points.some(x => x.v !== null));
-    if(!sizes.some(s => s.size === ptState.size)) ptState.size = null;
-    const colorOf = size => PT_COLORS[col.sizes.findIndex(s => s.size === size) % PT_COLORS.length];
-    const markets = ptState.size && market ? market.reports.map(r => ({ r, m: ptMarketFor(p.name, ptState.size, r) })).filter(x => x.m)
-        .map(x => ({ t: Date.parse(x.r.date + 'T08:00:00'), low: x.m.low, high: x.m.high })).filter(x => x.t >= qs[0].timestamp - 864e5) : [];
-    const stat = (v, t) => `${ptMoney(v)}<span class="pt-date">${ptDay(t)}</span>`;
-    const rows = sizes.map(s => {
-        const pts = s.points.filter(x => x.v !== null), last = pts[pts.length - 1], first = pts[0];
-        const hi = pts.reduce((a, b) => b.v >= a.v ? b : a), lo = pts.reduce((a, b) => b.v <= a.v ? b : a);
-        const avg = pts.reduce((n, x) => n + x.v, 0) / pts.length, d = last.v - first.v;
-        const old = last.t !== qs[qs.length - 1].timestamp;
-        return `<tr class="pt-row" tabindex="0" role="button" aria-pressed="${ptState.size === s.size}" data-size="${escapeHtml(s.size)}">
-            <td><i class="pt-key" style="background:${colorOf(s.size)}"></i><span class="big">${escapeHtml(s.size)}</span></td>
-            <td class="big">${old ? stat(last.v, last.t) : ptMoney(last.v)}</td>
-            <td class="opt">${stat(hi.v, hi.t)}</td><td class="opt">${stat(lo.v, lo.t)}</td><td>${ptMoney(avg)}</td>
-            <td>${Math.abs(d) < .005 ? 'No change' : `<span class="${d > 0 ? 'pt-up' : 'pt-down'}">${d > 0 ? '▲' : '▼'} ${ptMoney(Math.abs(d))}</span>`}</td></tr>`;
-    }).join('');
-    const groups = [...new Set(products.map(x => x.brand))];
-    el.innerHTML = `<div class="card-head"><div class="pt-bar">
-            <select aria-label="Product">${groups.map(b => `<optgroup label="${escapeHtml(b)}">${products.filter(x => x.brand === b).map(x => `<option value="${escapeHtml(x.key)}"${x.key === p.key ? ' selected' : ''}>${escapeHtml(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    const calc = s => { const pts = s.points.filter(x => x.v !== null), last = pts[pts.length - 1]; return { n: pts.length, last, first: pts[0], hi: pts.reduce((a, b) => b.v >= a.v ? b : a), lo: pts.reduce((a, b) => b.v <= a.v ? b : a), d: last.v - pts[0].v }; };
+    let body = `<p class="pt-none">No prices for this product in the last 30 days.</p>`, markets = [], one = false;
+    if(main){
+        const c = calc(main), spot = c.hi.v === c.lo.v ? null : (c.last.v - c.lo.v) / (c.hi.v - c.lo.v), old = c.last.t !== qs[qs.length - 1].timestamp; one = c.n < 2;
+        const say = spot === null ? '' : spot === 0 ? 'Its lowest price in this period.' : spot === 1 ? 'Its highest price in this period.' : spot <= .25 ? 'Close to its lowest price.' : spot >= .75 ? 'Close to its highest price.' : 'Between its high and its low.';
+        markets = market ? market.reports.map(r => ({ r, m: ptMarketFor(p.name, main.size, r) })).filter(x => x.m).map(x => ({ t: Date.parse(x.r.date + 'T08:00:00'), low: x.m.low, high: x.m.high })).filter(x => x.t >= qs[0].timestamp - 864e5) : [];
+        body = `<p class="pt-now"><b>${ptMoney(c.last.v)}</b> ${one ? `Quoted once, on ${ptDay(c.last.t)}.` : `${ptChange(c.d)} since ${ptDay(c.first.t)}. ${old ? `Last quoted ${ptDay(c.last.t)}. ` : ''}${say}`}</p>
+        <div class="pt-chips" role="group" aria-label="Size">${pickAll(col, quotes).map(z => `<button data-size="${escapeHtml(z)}" aria-pressed="${z === main.size}">${escapeHtml(z)}</button>`).join('')}</div>
+        ${one ? '' : '<div class="pt-chart"></div>'}
+        <div class="pt-under">${markets.length && !one ? `<span class="pt-note"><i></i>Nogales market</span>` : '<span></span>'}<button class="pt-link" id="ptNums" aria-expanded="${!!ptState.table}">${ptState.table ? 'Hide' : 'See'} the numbers</button></div>
+        ${ptState.table ? `<table class="pt-table"><thead><tr><th>Size</th><th>Latest</th><th>High</th><th>Low</th><th>Change</th></tr></thead><tbody>${sizes.map(s => { const k = calc(s); return `<tr><td>${escapeHtml(s.size)}</td><td><b>${ptMoney(k.last.v)}</b></td><td>${ptMoney(k.hi.v)}<small>${ptDay(k.hi.t)}</small></td><td>${ptMoney(k.lo.v)}<small>${ptDay(k.lo.t)}</small></td><td>${ptChange(k.d)}</td></tr>`; }).join('')}</tbody></table>` : ''}`;
+    }
+    el.innerHTML = `<div class="pt-bar"><h4>${escapeHtml(p.name)}</h4>
             ${p.cols.length > 1 ? `<div class="pt-tabs">${p.cols.map((c, i) => `<button class="pt-tab" data-col="${i}" aria-pressed="${i === ptState.col}">${escapeHtml(c.label)}</button>`).join('')}</div>` : ''}
-            <div class="pt-tabs"><button class="pt-tab" data-range="30" aria-pressed="${ptState.range === '30'}">Last 30 days</button><button class="pt-tab" data-range="all" aria-pressed="${ptState.range === 'all'}">Since ${ptDay(quotes[0].timestamp)}</button></div>
-        </div><span class="sub">${qs.length} quote${qs.length === 1 ? '' : 's'}</span></div>
-        ${sizes.length ? `<div class="pt-chart"></div><table class="pt-table"><thead><tr><th>Size</th><th>Latest</th><th class="opt">High</th><th class="opt">Low</th><th>Average</th><th>Since ${ptDay(qs[0].timestamp)}</th></tr></thead><tbody>${rows}</tbody></table>
-        <div class="pt-foot">${markets.length ? `The gray bar is the USDA Nogales range for ${escapeHtml(ptState.size)}.` : 'Tap a size to bring its line forward.'}</div>` : `<div class="pt-none">No prices for this product in the last 30 days.</div>`}`;
-    const draw = () => { const b = el.querySelector('.pt-chart'); if(b && b.clientWidth) ptChart(b, sizes, qs, colorOf, ptState.size, markets); };
-    draw(); ptRenderProduct.draw = draw;
-    el.querySelector('select').onchange = e => { ptState.product = e.target.value; ptState.col = 0; ptState.size = null; ptRenderProduct(); };
+            <div class="pt-tabs"><button class="pt-tab" data-range="30" aria-pressed="${ptState.range === '30'}">30 days</button><button class="pt-tab" data-range="all" aria-pressed="${ptState.range === 'all'}">All</button></div></div>${body}`;
+    ptPlace();
+    const draw = () => { const b = el.querySelector('.pt-chart'); if(b && b.clientWidth) ptChart(b, sizes, qs, ptState.size, markets); };
+    draw(); ptRenderProduct.draw = () => { ptPlace(); draw(); };
     el.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { ptState.range = b.dataset.range; ptRenderProduct(); });
-    el.querySelectorAll('.pt-tab[data-col]').forEach(b => b.onclick = () => { ptState.col = +b.dataset.col; ptState.size = null; ptRenderProduct(); });
-    el.querySelectorAll('.pt-row').forEach(r => { const go = () => { ptState.size = ptState.size === r.dataset.size ? null : r.dataset.size; ptRenderProduct(); }; r.onclick = go; r.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
+    el.querySelectorAll('.pt-tab[data-col]').forEach(b => b.onclick = () => { ptState.col = +b.dataset.col; ptRenderProduct(); });
+    el.querySelectorAll('.pt-chips button').forEach(b => b.onclick = () => { ptState.size = b.dataset.size; ptRenderProduct(); });
+    const nums = el.querySelector('#ptNums'); if(nums) nums.onclick = () => { ptState.table = !ptState.table; ptRenderProduct(); };
+}
+// Every size with a price in the chosen period, so the size buttons never disappear
+function pickAll(col, quotes){
+    const cutoff = quotes[quotes.length - 1].timestamp - 30 * 864e5;
+    return col.sizes.filter(s => s.points.some((x, i) => x.v !== null && (ptState.range === 'all' || quotes[i].timestamp >= cutoff))).map(s => s.size);
 }
 window.addEventListener('resize', () => { if(currentView === 'trends' && ptRenderProduct.draw) ptRenderProduct.draw(); });
 
 function ptShow(key, col, size){
-    ptState = { ...ptState, product: key, col: +col || 0, size };
+    ptState = { ...ptState, product: key, col: +col || 0, size, open: true };
     ptRenderProduct();
-    document.getElementById('ptProduct').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const at = ptPhone() ? document.querySelector('.pt-item[aria-expanded=true]') : document.getElementById('ptProducts');
+    const r = at.getBoundingClientRect();
+    if(r.top < 70 || r.top > window.innerHeight * .6) at.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ── 3. HM against the market ──
@@ -3705,18 +3768,22 @@ function ptMarketHtml(quotes, products, market){
             if(m && v !== null) rows.push({ p, c, ci, s, m, v, pos: ptPosition(v, m) });
         }));
     });
-    const bar = r => {
-        const a = Math.min(r.m.low, r.v), b = Math.max(r.m.high, r.v), span = (b - a) || 1, X = v => 8 + (v - a) / span * 154;
-        return `<svg class="pt-range" viewBox="0 0 170 22" aria-hidden="true"><line x1="8" x2="162" y1="11" y2="11" stroke="#e3e8ee" stroke-width="2"/><line x1="${X(r.m.low)}" x2="${X(r.m.high)}" y1="11" y2="11" stroke="#aeb8c5" stroke-width="8" stroke-linecap="round"/><circle cx="${X(r.v)}" cy="11" r="6" fill="#0e6b2e" stroke="#fff" stroke-width="2"/></svg>`;
+    const line = r => {
+        const span = Math.max(r.m.high - r.m.low, 1), a = Math.min(r.m.low, r.v) - span * .25, b = Math.max(r.m.high, r.v) + span * .25, X = v => (v - a) / (b - a) * 100;
+        return `<button class="pt-mk" data-key="${escapeHtml(r.p.key)}" data-col="${r.ci}" data-size="${escapeHtml(r.s.size)}">
+            <span class="n">${escapeHtml(r.p.name)} <small>${escapeHtml(r.s.size)}${r.p.cols.length > 1 ? ' · ' + escapeHtml(r.c.label) : ''}</small></span><b class="hm">${ptMoney(r.v)}</b>
+            <span class="scale"><span class="band" style="left:${X(r.m.low)}%;width:${Math.max(1, X(r.m.high) - X(r.m.low))}%"></span><span class="dot" style="left:${X(r.v)}%"></span></span>
+            <span class="mr">${ptRangeText(r.m)}</span><span class="pos">${r.pos.text}</span></button>`;
     };
-    const table = rows.length ? `<table class="pt-table"><thead><tr><th>Product</th><th>HM</th><th class="opt">Nogales market</th><th class="opt"></th><th>HM is</th></tr></thead><tbody>${rows.map(r => `
-        <tr class="pt-row" tabindex="0" role="button" data-key="${escapeHtml(r.p.key)}" data-col="${r.ci}" data-size="${escapeHtml(r.s.size)}"><td><span class="big">${escapeHtml(r.p.name)}</span> ${escapeHtml(r.s.size)}${r.p.cols.length > 1 ? ' · ' + escapeHtml(r.c.label) : ''}<span class="pt-date pt-phone">Market ${ptRangeText(r.m)}</span></td>
-        <td class="big">${ptMoney(r.v)}</td><td class="opt">${ptRangeText(r.m)}${r.m.mostlyLow ? `<span class="pt-date">mostly ${r.m.mostlyLow === r.m.mostlyHigh ? ptMoney(r.m.mostlyLow) : ptMoney(r.m.mostlyLow) + ' – ' + ptMoney(r.m.mostlyHigh)}</span>` : ''}</td>
-        <td class="opt">${bar(r)}</td><td><span class="pt-pos ${r.pos.cls}">${r.pos.text}</span></td></tr>`).join('')}</tbody></table>` : `<div class="pt-none">None of the prices in the latest quote have a matching size in today's USDA report.</div>`;
-    const oth = others.length ? `<div class="pt-sub">Reported, but sizes or boxes are named differently</div><div class="pt-other">${others.map(o => `<div><h4>${escapeHtml(o.p.name)}</h4><ul>${o.lines.map(l => `<li><span>${escapeHtml([l.size, l.pack].filter(Boolean).join(', '))}</span><span>${ptRangeText(l)}</span></li>`).join('')}</ul></div>`).join('')}</div>` : '';
+    const by = k => rows.filter(r => r.pos.cls === k), above = by('above').sort((x, y) => (y.v - y.m.high) - (x.v - x.m.high)), below = by('below').sort((x, y) => (x.v - x.m.low) - (y.v - y.m.low)), inside = by('in');
     const rd = Date.parse(report.date + 'T12:00:00'), far = ptDayKey(rd) !== ptDayKey(quotes[n].timestamp);
-    return `<div class="card"><div class="card-head"><div><h3>HM against the market</h3><span class="sub">HM's quote from ${ptDay(quotes[n].timestamp, true)}, USDA report from ${ptDay(rd, true)}</span></div>${rows.length ? `<div class="pt-counts">${[['above', 'above'], ['in', 'in range'], ['below', 'below']].map(([k, t]) => [rows.filter(r => r.pos.cls === k).length, t]).filter(x => x[0]).map(x => `<span>${x[0]} ${x[1]}</span>`).join('')}</div>` : ''}</div>${table}${oth}
-        <div class="pt-foot">${far ? `<p>The two dates are different, so compare with care.</p>` : ''}<p>Market prices are what shippers got at Nogales for generally good quality, from <a href="${escapeHtml(market.url)}" target="_blank" rel="noopener">USDA Market News</a>. Sizes are matched by name; boxes may differ.</p>${none.length ? `<p>No USDA price to show for: ${none.map(escapeHtml).join(', ')}.</p>` : ''}</div></div>`;
+    const say = [[above, 'above'], [inside, 'in range'], [below, 'below']].filter(x => x[0].length).map(x => `${x[0].length} ${x[1]}`).join(', ');
+    const out = [...above, ...below];
+    const oth = others.length ? `<div class="pt-other">${others.map(o => `<div><h4>${escapeHtml(o.p.name)}</h4><ul>${o.lines.map(l => `<li><span>${escapeHtml([l.size, l.pack].filter(Boolean).join(', '))}</span><span>${ptRangeText(l)}</span></li>`).join('')}</ul></div>`).join('')}</div>` : '';
+    return `<section class="card pt-market"><div class="pt-head"><div><h3>${rows.length ? `Against the Nogales market: ${say}` : 'Against the Nogales market'}</h3><p>HM on ${ptDay(quotes[n].timestamp)}, <a href="${escapeHtml(market.url)}" target="_blank" rel="noopener">USDA prices</a> from ${ptDay(rd)}${far ? '. The dates differ, so compare with care' : ''}</p></div></div>
+        ${rows.length ? `<div class="pt-mkhead"><span>Product</span><span>HM</span><span class="key"><i class="d"></i>HM <i class="b"></i>Market</span><span>Market</span><span>HM is</span></div>${(out.length ? out : inside).map(line).join('')}` : `<p class="pt-none">None of the prices in the latest quote have a matching size in the USDA report.</p>`}
+        ${out.length && inside.length ? `<details><summary>See the ${inside.length} in range</summary>${inside.map(line).join('')}</details>` : ''}
+        <details><summary>Other products and notes</summary><div class="pt-notes"><p>Sizes are matched by name; boxes may differ. The market range is what shippers got for generally good quality.</p>${others.length ? '<p>USDA names these sizes or boxes differently, so they are not compared:</p>' : ''}${oth}${none.length ? `<p>No USDA price to show for: ${none.map(escapeHtml).join(', ')}.</p>` : ''}</div></details></section>`;
 }
 
 async function renderTrends(){
@@ -3731,9 +3798,15 @@ async function renderTrends(){
     if(!products.length){ grid.innerHTML = `<div class="card empty"><h4>No prices to show</h4><p>The sent quotes have no prices in dollars.</p></div>`; return; }
     ptData = { quotes, products, market };
     if(!products.some(p => p.key === ptState.product)) ptState.product = (products.find(p => p.name === 'Green Bells') || products[0]).key;
-    grid.innerHTML = `<div class="pt">${window.PT_SAMPLE ? '<div class="pt-sample"><b>Sample prices.</b> The HM prices on this page are invented. The USDA market prices are real.</div>' : ''}${ptMoversHtml(quotes, products)}<div class="card" id="ptProduct"></div>${ptMarketHtml(quotes, products, market)}</div>`;
+    grid.innerHTML = `<div class="pt">${window.PT_SAMPLE ? '<div class="pt-sample"><b>Sample prices.</b> The HM prices on this page are invented. The USDA market prices are real.</div>' : ''}${ptMoversHtml(quotes, products)}<section class="card" id="ptProducts"><div class="pt-head"><div><h3>Prices by product</h3><p>Since ${ptDay(quotes[0].timestamp)}, or the first time each was quoted</p></div></div><div class="pt-two"><div id="ptList">${ptListHtml(products)}</div><div id="ptProduct"></div></div></section>${ptMarketHtml(quotes, products, market)}</div>`;
     ptRenderProduct();
-    grid.querySelectorAll('.pt-mover, .pt-row[data-key]').forEach(b => { b.onclick = () => ptShow(b.dataset.key, b.dataset.col, b.dataset.size); b.addEventListener('keydown', e => { if(b.tagName === 'TR' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); b.click(); } }); });
+    grid.querySelectorAll('.pt-move, .pt-mk').forEach(b => { b.onclick = () => ptShow(b.dataset.key, b.dataset.col, b.dataset.size); });
+    grid.querySelectorAll('.pt-item').forEach(b => { b.onclick = () => {
+        if(ptPhone() && ptState.open && ptState.product === b.dataset.key){ ptState.open = false; ptPlace(); return; }
+        ptShow(b.dataset.key, 0, b.dataset.size);
+    }; });
+    const all = document.getElementById('ptAllMoves');
+    if(all) all.onclick = () => { const on = grid.querySelector('.pt-moves').classList.toggle('all'); all.textContent = on ? 'See fewer' : 'See all'; all.setAttribute('aria-expanded', on); };
 }
 
 // ══════════════════════════════════════════

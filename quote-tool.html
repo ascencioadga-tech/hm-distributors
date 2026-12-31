@@ -296,6 +296,11 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
 .recipient-item:hover .recipient-delete{opacity:1}
 .recipient-delete:hover{background:var(--danger-bg);color:var(--danger)}
 .recipient-delete svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.recipient-edit{opacity:1;margin-right:-6px}
+.recipient-edit:hover{background:var(--brand-soft);color:var(--brand)}
+.recipient-delete:focus-visible{opacity:1}
+.recipient-editing .row{display:flex;gap:8px;justify-content:flex-end}
+.recipient-editing{display:flex;flex-direction:column;gap:10px;margin:4px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--subtle)}
 .rp-empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:13.5px}
 .rp-foot{padding:12px 16px;border-top:1px solid var(--border);background:var(--subtle)}
 .add-recipient-form{display:none;flex-direction:column;gap:10px;margin-top:12px}
@@ -688,7 +693,8 @@ svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;str
     .recipients-panel{border-radius:12px}
     #recipientsList{max-height:none}
     .recipient-item{padding:10px}
-    .recipient-delete{opacity:1}
+    .recipient-delete{opacity:1;width:36px;height:36px}
+    .recipient-delete svg{width:16px;height:16px}
     .email-preview-card{border-radius:12px}
     .email-field{grid-template-columns:62px 1fr}
     .email-body{padding:14px 12px}
@@ -2669,11 +2675,12 @@ function renderRecipients(){
         list.innerHTML = '<div class="rp-empty">No recipients match your search.</div>';
     }
     matches.forEach(({ c, i }) => {
+        if(recipientEdit && recipientEdit.key === c.email){ list.appendChild(recipientEditForm()); return; }
         const initials = c.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
         const item = document.createElement('div');
         item.className = `recipient-item${c.selected ? ' selected' : ''}`;
         item.onclick = (e) => { if(!e.target.closest('.recipient-delete')) toggleRecipient(i); };
-        item.innerHTML = `<div class="recipient-check"></div><div class="recipient-avatar">${escapeHtml(initials)}</div><div class="recipient-details"><h4>${escapeHtml(c.name)}</h4><p>${escapeHtml(c.company ? c.company + ' · ' + c.email : c.email)}</p></div><button class="recipient-delete" onclick="event.stopPropagation();deleteRecipient(${i})" title="Remove ${escapeHtml(c.name)}" aria-label="Remove ${escapeHtml(c.name)}"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+        item.innerHTML = `<div class="recipient-check"></div><div class="recipient-avatar">${escapeHtml(initials)}</div><div class="recipient-details"><h4>${escapeHtml(c.name)}</h4><p>${escapeHtml(c.company ? c.company + ' · ' + c.email : c.email)}</p></div><button class="recipient-delete recipient-edit" onclick="event.stopPropagation();editRecipient(${i})" title="Edit ${escapeHtml(c.name)}" aria-label="Edit ${escapeHtml(c.name)}"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="recipient-delete" onclick="event.stopPropagation();deleteRecipient(${i})" title="Remove ${escapeHtml(c.name)}" aria-label="Remove ${escapeHtml(c.name)}"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
         list.appendChild(item);
     });
     updateRecipientCount();
@@ -2716,6 +2723,48 @@ function addRecipient(){
     renderRecipients();
     closeAddRecipient();
     showToast(svgIcons.check, `${name} added`);
+}
+
+// Editing a buyer in place. The typed text is kept here so a redraw of the list doesn't lose it.
+let recipientEdit = null;
+
+function editRecipient(idx){
+    const c = clients[idx];
+    recipientEdit = { key: c.email, name: c.name, company: c.company || '', email: c.email };
+    renderRecipients();
+    document.getElementById('editRecipientName').focus();
+}
+
+function cancelRecipientEdit(){ recipientEdit = null; renderRecipients(); }
+
+function recipientEditForm(){
+    const box = document.createElement('div');
+    box.className = 'recipient-editing';
+    const field = (id, key, label, type) => `<div class="field"><label for="${id}">${label}</label><input type="${type}" class="input" id="${id}" data-key="${key}" value="${escapeHtml(recipientEdit[key])}"></div>`;
+    box.innerHTML = field('editRecipientName', 'name', 'Name', 'text') + field('editRecipientCompany', 'company', 'Company', 'text') + field('editRecipientEmail', 'email', 'Email', 'email')
+        + `<div class="row"><button class="btn btn-ghost btn-sm" onclick="cancelRecipientEdit()">Cancel</button><button class="btn btn-primary btn-sm" onclick="saveRecipientEdit()">Save changes</button></div>`;
+    box.addEventListener('input', e => { if(recipientEdit && e.target.dataset.key) recipientEdit[e.target.dataset.key] = e.target.value; });
+    box.addEventListener('keydown', e => {
+        if(e.key === 'Escape') cancelRecipientEdit();
+        else if(e.key === 'Enter' && e.target.dataset.key){ e.preventDefault(); saveRecipientEdit(); }
+    });
+    return box;
+}
+
+function saveRecipientEdit(){
+    const name = recipientEdit.name.trim(), company = recipientEdit.company.trim(), email = recipientEdit.email.trim();
+    const c = clients.find(x => x.email === recipientEdit.key);
+    if(!c){ cancelRecipientEdit(); showToast(svgIcons.alert, 'That recipient is no longer in the list'); return; }
+    if(!name){ showToast(svgIcons.alert, 'Enter the recipient\'s name'); return; }
+    if(!email || !email.includes('@')){ showToast(svgIcons.alert, 'Enter a valid email address'); return; }
+    if(clients.some(x => x !== c && x.email.toLowerCase() === email.toLowerCase())){
+        showToast(svgIcons.alert, 'That email is already in your list'); return;
+    }
+    c.name = name; c.company = company; c.email = email;   // stays selected or not, as it was
+    recipientEdit = null;
+    saveClients();
+    renderRecipients();
+    showToast(svgIcons.check, `${name} updated`);
 }
 
 function deleteRecipient(idx){

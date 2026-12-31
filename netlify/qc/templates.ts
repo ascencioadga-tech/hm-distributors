@@ -75,7 +75,7 @@ const COLOR_BELL_DEFECTS = [
 /* The roma sheets (SPV, Paris, Mr. Produce tabs of HM's QC workbook), every
    column they use, in the sheet's order. */
 const ROMA_DEFECTS = [
-  "Cicatriz / piel rajada", "Deforme", "Bofo", "Rajadura", "Blando / flojo", "Áreas picadas", "Áreas sumidas",
+  "Cicatriz", "Piel rajada", "Deforme", "Bofo", "Rajadura", "Blando / flojo", "Áreas picadas", "Áreas sumidas",
   "Magullado", "Choro", "Daño gusano", "Daño mecánico", "Plateado", "Tablero", "Punteado dorado",
   "Quemada sol", "Sucio / pecas", "Pudrición", "Mancha café", "Color anormal", "Tamaño chico",
 ];
@@ -381,13 +381,34 @@ export const DEFECT_EN: Record<string, string> = {
   "Cara de gato": "Catface", "Hombro verde / amarillo": "Green / yellow shoulder", "Color disparejo": "Uneven color",
   "Roya": "Rust", "Flácido / marchito": "Limp / wilted", "Sobremaduro / fibroso": "Overmature / fibrous",
   "Quemado por frío": "Chilling injury",
-  "Cicatriz / piel rajada": "Scarring / skin checks", "Bofo": "Puffy / hollow", "Blando / flojo": "Soft",
+  "Piel rajada": "Skin checks", "Bofo": "Puffy / hollow", "Blando / flojo": "Soft",
   "Áreas sumidas": "Sunken areas", "Choro": "Shrivel", "Tablero": "Checkerboard", "Punteado dorado": "Gold fleck",
   "Sucio / pecas": "Dirty / specks", "Color anormal": "Abnormal color", "Virosis": "Virus",
   "Curvos": "Curves", "Chuecos / ganchos": "Crooks", "Sobremaduro": "Over mature", "Tamaños mezclados": "Mixed sizes",
   "Nido / moho": "Nesting (mold)",
   "Cáscara rota / abierta": "Torn / open husk", "Cáscara manchada / seca": "Stained / dry husk", "Pegajoso": "Sticky",
 };
+/* The roma sheet had scarring and skin checks as one defect; they are two
+   (Alberto, 12/28). What was recorded under the joint name was scarring, so
+   inspections saved before the split are read as "Cicatriz". */
+const JOINT = "Cicatriz / piel rajada";
+export function splitScarring(ins: Inspection): Inspection {
+  if (!ins.boxes?.some((b) => JOINT in (b.defects ?? {}) || JOINT in (b.defectPhotos ?? {}))) return ins;
+  return {
+    ...ins,
+    reportComments: ins.reportComments?.replaceAll("Scarring / skin checks", "Scarring"),
+    boxes: ins.boxes.map((b) => {
+      const { [JOINT]: n, ...defects } = b.defects ?? {};
+      const { [JOINT]: pics, ...defectPhotos } = b.defectPhotos ?? {};
+      return {
+        ...b,
+        defects: n ? { ...defects, Cicatriz: (defects.Cicatriz ?? 0) + n } : defects,
+        ...(b.defectPhotos ? { defectPhotos: pics ? { ...defectPhotos, Cicatriz: [...(defectPhotos.Cicatriz ?? []), ...pics] } : defectPhotos } : {}),
+      };
+    }),
+  };
+}
+
 export const defectEn = (name: string) => DEFECT_EN[name] ?? name;
 /* What the inspectors see in the app: HM's Spanish names, with the two the
    team says in English/their own way (Alberto, 12/9). */
